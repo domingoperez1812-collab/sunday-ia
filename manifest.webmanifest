@@ -1,0 +1,10 @@
+{
+  "name": "Sunday IA",
+  "short_name": "Sunday IA",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0b1220",
+  "theme_color": "#101b32",
+  "description": "Asistente personal en desarrollo con memoria local y centro de tareas.",
+  "icons": []
+}

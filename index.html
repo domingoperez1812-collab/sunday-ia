@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101b32">
+  <title>Sunday IA</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-mark">S</div>
+    <div><strong>SUNDAY IA</strong><small>Tu asistente digital</small></div>
+    <span class="status"><i></i> Prototipo local</span>
+  </header>
+  <main>
+    <section class="hero">
+      <p class="eyebrow">PRIMERA VERSIÓN · MVP 1.0</p>
+      <h1>Hola. Soy Sunday.</h1>
+      <p>Tu asistente personal en construcción. Estoy aquí para ayudarte a organizar tus recuerdos y tareas.</p>
+    </section>
+    <nav class="tabs" aria-label="Secciones">
+      <button class="tab active" data-tab="chat">Asistente</button>
+      <button class="tab" data-tab="memory">Memoria</button>
+      <button class="tab" data-tab="tasks">Tareas</button>
+    </nav>
+    <section id="chat" class="panel active">
+      <div class="panel-heading"><div><h2>Conversación con Sunday</h2><p>Interfaz preparada para conectar el modelo de IA.</p></div></div>
+      <div id="chatLog" class="chat-log" aria-live="polite">
+        <div class="bubble assistant"><b>Sunday</b><p>¡Hola! Soy Sunday, tu asistente personal en construcción. Por ahora puedo ayudarte a organizar recuerdos y tareas dentro de esta versión de prueba.</p></div>
+      </div>
+      <form id="chatForm" class="composer">
+        <input id="chatInput" maxlength="1000" placeholder="Escríbele a Sunday..." autocomplete="off" required>
+        <button type="submit" aria-label="Enviar">➤</button>
+      </form>
+      <p class="hint">Esta versión todavía no está conectada a un modelo de IA. Tus mensajes se guardan localmente en este navegador.</p>
+    </section>
+    <section id="memory" class="panel">
+      <div class="panel-heading"><div><h2>Memoria de Sunday</h2><p>Guarda información que quieras que Sunday tenga presente.</p></div></div>
+      <form id="memoryForm" class="stack">
+        <label for="memoryCategory">Categoría</label>
+        <select id="memoryCategory">
+          <option>Personalidad y gustos</option><option>Trabajo</option><option>Comunicación</option><option>Preferencias</option><option>Otro</option>
+        </select>
+        <label for="memoryText">Recuerdo</label>
+        <textarea id="memoryText" rows="3" maxlength="1500" placeholder="Ej.: Prefiero mensajes claros, directos y respetuosos." required></textarea>
+        <button class="primary" type="submit">Guardar recuerdo</button>
+      </form>
+      <div id="memoryList" class="item-list"></div>
+      <button id="clearMemory" class="text-button danger">Borrar todos los recuerdos</button>
+    </section>
+    <section id="tasks" class="panel">
+      <div class="panel-heading"><div><h2>Centro de tareas</h2><p>Registra acciones y define el nivel de autorización.</p></div></div>
+      <form id="taskForm" class="stack">
+        <label for="taskText">¿Qué necesitas hacer?</label>
+        <input id="taskText" maxlength="300" placeholder="Ej.: Preparar una respuesta para un correo" required>
+        <label for="taskMode">Autorización</label>
+        <select id="taskMode">
+          <option value="approval">Pedir aprobación antes de ejecutar</option>
+          <option value="preauthorized">Permitida previamente por mí</option>
+          <option value="draft">Solo preparar un borrador</option>
+        </select>
+        <button class="primary" type="submit">Añadir tarea</button>
+      </form>
+      <div id="taskList" class="item-list"></div>
+    </section>
+    <section class="privacy-note">
+      <span>🔒</span><div><strong>Privacidad primero</strong><p>Los datos de esta demostración se guardan en el almacenamiento del navegador de este dispositivo. No introduzcas contraseñas, documentos de identidad ni información confidencial.</p></div>
+    </section>
+  </main>
+  <footer>SUNDAY IA · Proyecto en desarrollo</footer>
+  <script src="app.js"></script>
+</body>
+</html>
