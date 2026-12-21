@@ -63,6 +63,14 @@
           <input id="chatInput" maxlength="4000" placeholder="Escríbele a Sunday..." autocomplete="off" required>
           <button type="submit" aria-label="Enviar">➤</button>
         </form>
+        <article id="memorySuggestion" class="item hidden" aria-live="polite">
+          <h3>¿Quieres que recuerde esto?</h3>
+          <p id="suggestedMemoryCategory" class="meta"></p>
+          <label for="suggestedMemoryText">Puedes revisar o editar el recuerdo</label>
+          <textarea id="suggestedMemoryText" rows="3" maxlength="300"></textarea>
+          <button id="approveSuggestion" type="button" class="primary">Guardar recuerdo</button>
+          <button id="discardSuggestion" type="button" class="secondary">No guardar</button>
+        </article>
         <p id="chatStatus" class="hint">Configura tu clave API en Ajustes para comenzar.</p>
       </section>
 
@@ -116,6 +124,9 @@
         <button id="removeOpenRouter" class="text-button danger" type="button">Eliminar clave de OpenRouter</button>
         <p class="hint">Sunday IA utiliza exclusivamente el enrutador openrouter/free. No se seleccionan modelos de pago. OpenRouter limita el uso gratuito y su disponibilidad puede variar.</p>
         <hr>
+        <label><input type="checkbox" id="memorySuggestionsEnabled" checked> Sugerir recuerdos de mis conversaciones</label>
+        <p class="hint">Sunday propone recuerdos en la misma respuesta. Solo se añaden a Memoria si los apruebas. Tus mensajes siguen guardándose en el historial cifrado.</p>
+        <hr>
         <button id="exportBtn" class="secondary" type="button">Exportar copia cifrada</button>
         <button id="lockNowBtn" class="secondary" type="button">Bloquear bóveda ahora</button>
         <p class="hint">La copia exportada está cifrada, pero contiene tus datos privados. Guárdala con cuidado.</p>
@@ -126,7 +137,7 @@
       </section>
     </div>
   </main>
-  <footer>SUNDAY IA · BÓVEDA LOCAL</footer>
-  <script src="app.js"></script>
+  <footer>SUNDAY IA · V4 · MEMORIA CON APROBACIÓN</footer>
+  <script src="app.js?v=4"></script>
 </body>
 </html>

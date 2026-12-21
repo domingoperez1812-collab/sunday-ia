@@ -1,5 +1,5 @@
-const CACHE = 'sunday-ia-v3';
-const ASSETS = ['./','./index.html','./styles.css','./app.js','./manifest.webmanifest'];
+const CACHE = 'sunday-ia-v4';
+const ASSETS = ['./','./index.html','./styles.css','./app.js','./app.js?v=4','./manifest.webmanifest'];
 self.addEventListener('install', e => e.waitUntil((async()=>{
   const c = await caches.open(CACHE);
   await c.addAll(ASSETS.map(p=>new Request(p,{cache:'reload'})));
@@ -10,12 +10,12 @@ self.addEventListener('activate', e => e.waitUntil((async()=>{
   await self.clients.claim();
 })()));
 self.addEventListener('fetch', e=>{
-  if(e.request.method!=='GET'||new URL(e.request.url).origin!==self.location.origin) return;
+  if(e.request.method!=='GET'||!e.request.url.startsWith(self.registration.scope)) return;
   e.respondWith((async()=>{
     const c=await caches.open(CACHE);
     try {
       const r=await fetch(e.request,{cache:'no-cache'});
-      if(r.ok) await c.put(e.request,r.clone());
+      if(r.ok && r.type==="basic") await c.put(e.request,r.clone());
       return r;
     } catch(err) {
       const cached=await c.match(e.request);
