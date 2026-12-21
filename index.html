@@ -57,7 +57,7 @@
       </nav>
 
       <section id="chat" class="panel active">
-        <div class="panel-heading"><div><h2>Conversación con Sunday</h2><p>Conectado directamente con Google Gemini cuando configures tu clave.</p></div></div>
+        <div class="panel-heading"><div><h2>Conversación con Sunday</h2><p>Gemini como proveedor principal y OpenRouter como respaldo gratuito automático.</p></div></div>
         <div id="chatLog" class="chat-log" aria-live="polite"></div>
         <form id="chatForm" class="composer">
           <input id="chatInput" maxlength="4000" placeholder="Escríbele a Sunday..." autocomplete="off" required>
@@ -100,12 +100,21 @@
       <section id="settings" class="panel">
         <div class="panel-heading"><div><h2>Configuración privada</h2><p>La clave API se cifra antes de guardarse en el teléfono.</p></div></div>
         <form id="apiForm" class="stack">
-          <label for="apiKey">Clave API de Google AI Studio</label>
+          <label for="apiKey">Clave API de Google AI Studio (Gemini)</label>
           <input id="apiKey" type="password" autocomplete="off" placeholder="Pega aquí tu clave API">
           <button class="primary" type="submit">Guardar clave cifrada</button>
         </form>
         <p id="apiStatus" class="hint">No compartas tu clave ni la publiques en GitHub.</p>
-        <button id="removeApi" class="text-button danger" type="button">Eliminar clave API guardada</button>
+        <button id="removeApi" class="text-button danger" type="button">Eliminar clave API de Gemini</button>
+        <hr>
+        <form id="openRouterForm" class="stack">
+          <label for="openRouterKey">Clave API de OpenRouter (respaldo gratuito)</label>
+          <input id="openRouterKey" type="password" autocomplete="off" placeholder="Pega aquí tu clave de OpenRouter">
+          <button class="primary" type="submit">Guardar clave de respaldo cifrada</button>
+        </form>
+        <p id="openRouterStatus" class="hint">OpenRouter todavía no está configurado.</p>
+        <button id="removeOpenRouter" class="text-button danger" type="button">Eliminar clave de OpenRouter</button>
+        <p class="hint">Sunday IA utiliza exclusivamente el enrutador openrouter/free. No se seleccionan modelos de pago. OpenRouter limita el uso gratuito y su disponibilidad puede variar.</p>
         <hr>
         <button id="exportBtn" class="secondary" type="button">Exportar copia cifrada</button>
         <button id="lockNowBtn" class="secondary" type="button">Bloquear bóveda ahora</button>
@@ -113,7 +122,7 @@
       </section>
 
       <section class="privacy-note">
-        <span>🔐</span><div><strong>Privacidad primero</strong><p>Recuerdos, tareas, conversaciones y clave API se guardan cifrados en este navegador. Al conversar, el mensaje y el contexto que Sunday necesite se envían a Google Gemini para generar la respuesta.</p></div>
+        <span>🔐</span><div><strong>Privacidad primero</strong><p>Recuerdos, tareas, conversaciones y clave API se guardan cifrados en este navegador. Al conversar, el mensaje y el contexto se envían al proveedor que responda: Google Gemini o OpenRouter. Usa OpenRouter solo con modelos gratuitos.</p></div>
       </section>
     </div>
   </main>
