@@ -2,8 +2,8 @@
 <html lang="es">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#101b32">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1220">
   <title>Sunday IA</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="stylesheet" href="styles.css">
@@ -11,65 +11,113 @@
 <body>
   <header class="topbar">
     <div class="brand-mark">S</div>
-    <div><strong>SUNDAY IA</strong><small>Tu asistente digital</small></div>
-    <span class="status"><i></i> Prototipo local</span>
+    <div><strong>SUNDAY IA</strong><small>Tu asistente personal</small></div>
+    <button id="lockBtn" class="small-button hidden" type="button">Bloquear</button>
   </header>
+
   <main>
-    <section class="hero">
-      <p class="eyebrow">PRIMERA VERSIÓN · MVP 1.0</p>
-      <h1>Hola. Soy Sunday.</h1>
-      <p>Tu asistente personal en construcción. Estoy aquí para ayudarte a organizar tus recuerdos y tareas.</p>
-    </section>
-    <nav class="tabs" aria-label="Secciones">
-      <button class="tab active" data-tab="chat">Asistente</button>
-      <button class="tab" data-tab="memory">Memoria</button>
-      <button class="tab" data-tab="tasks">Tareas</button>
-    </nav>
-    <section id="chat" class="panel active">
-      <div class="panel-heading"><div><h2>Conversación con Sunday</h2><p>Interfaz preparada para conectar el modelo de IA.</p></div></div>
-      <div id="chatLog" class="chat-log" aria-live="polite">
-        <div class="bubble assistant"><b>Sunday</b><p>¡Hola! Soy Sunday, tu asistente personal en construcción. Por ahora puedo ayudarte a organizar recuerdos y tareas dentro de esta versión de prueba.</p></div>
-      </div>
-      <form id="chatForm" class="composer">
-        <input id="chatInput" maxlength="1000" placeholder="Escríbele a Sunday..." autocomplete="off" required>
-        <button type="submit" aria-label="Enviar">➤</button>
+    <section id="setupScreen" class="auth-card hidden">
+      <p class="eyebrow">BÓVEDA PRIVADA · PRIMER USO</p>
+      <h1>Crear tu bóveda</h1>
+      <p>La contraseña protege y cifra los datos guardados en este dispositivo. No se envía a Google ni a GitHub.</p>
+      <form id="setupForm" class="stack">
+        <label for="newPassword">Contraseña maestra</label>
+        <input id="newPassword" type="password" minlength="10" autocomplete="new-password" required placeholder="Mínimo 10 caracteres">
+        <label for="confirmPassword">Repetir contraseña</label>
+        <input id="confirmPassword" type="password" minlength="10" autocomplete="new-password" required>
+        <button class="primary" type="submit">Crear bóveda</button>
       </form>
-      <p class="hint">Esta versión todavía no está conectada a un modelo de IA. Tus mensajes se guardan localmente en este navegador.</p>
+      <p class="hint">Si olvidas esta contraseña, no podremos recuperar los datos cifrados. Guárdala en un lugar seguro.</p>
     </section>
-    <section id="memory" class="panel">
-      <div class="panel-heading"><div><h2>Memoria de Sunday</h2><p>Guarda información que quieras que Sunday tenga presente.</p></div></div>
-      <form id="memoryForm" class="stack">
-        <label for="memoryCategory">Categoría</label>
-        <select id="memoryCategory">
-          <option>Personalidad y gustos</option><option>Trabajo</option><option>Comunicación</option><option>Preferencias</option><option>Otro</option>
-        </select>
-        <label for="memoryText">Recuerdo</label>
-        <textarea id="memoryText" rows="3" maxlength="1500" placeholder="Ej.: Prefiero mensajes claros, directos y respetuosos." required></textarea>
-        <button class="primary" type="submit">Guardar recuerdo</button>
+
+    <section id="unlockScreen" class="auth-card hidden">
+      <p class="eyebrow">SUNDAY IA · BÓVEDA BLOQUEADA</p>
+      <h1>Bienvenido de nuevo</h1>
+      <p>Introduce tu contraseña maestra para desbloquear tus datos en este teléfono.</p>
+      <form id="unlockForm" class="stack">
+        <label for="masterPassword">Contraseña maestra</label>
+        <input id="masterPassword" type="password" autocomplete="current-password" required>
+        <button class="primary" type="submit">Desbloquear Sunday IA</button>
       </form>
-      <div id="memoryList" class="item-list"></div>
-      <button id="clearMemory" class="text-button danger">Borrar todos los recuerdos</button>
+      <p id="unlockError" class="error" role="alert"></p>
     </section>
-    <section id="tasks" class="panel">
-      <div class="panel-heading"><div><h2>Centro de tareas</h2><p>Registra acciones y define el nivel de autorización.</p></div></div>
-      <form id="taskForm" class="stack">
-        <label for="taskText">¿Qué necesitas hacer?</label>
-        <input id="taskText" maxlength="300" placeholder="Ej.: Preparar una respuesta para un correo" required>
-        <label for="taskMode">Autorización</label>
-        <select id="taskMode">
-          <option value="approval">Pedir aprobación antes de ejecutar</option>
-          <option value="preauthorized">Permitida previamente por mí</option>
-          <option value="draft">Solo preparar un borrador</option>
-        </select>
-        <button class="primary" type="submit">Añadir tarea</button>
-      </form>
-      <div id="taskList" class="item-list"></div>
-    </section>
-    <section class="privacy-note">
-      <span>🔒</span><div><strong>Privacidad primero</strong><p>Los datos de esta demostración se guardan en el almacenamiento del navegador de este dispositivo. No introduzcas contraseñas, documentos de identidad ni información confidencial.</p></div>
-    </section>
+
+    <div id="appShell" class="hidden">
+      <section class="hero">
+        <p class="eyebrow">ASISTENTE PERSONAL · EN DESARROLLO</p>
+        <h1>Hola. Soy Sunday.</h1>
+        <p>Tu asistente personal. Tus recuerdos, tareas y configuración cifrada permanecen en este dispositivo.</p>
+      </section>
+
+      <nav class="tabs" aria-label="Secciones">
+        <button class="tab active" data-tab="chat">Asistente</button>
+        <button class="tab" data-tab="memory">Memoria</button>
+        <button class="tab" data-tab="tasks">Tareas</button>
+        <button class="tab" data-tab="settings">Ajustes</button>
+      </nav>
+
+      <section id="chat" class="panel active">
+        <div class="panel-heading"><div><h2>Conversación con Sunday</h2><p>Conectado directamente con Google Gemini cuando configures tu clave.</p></div></div>
+        <div id="chatLog" class="chat-log" aria-live="polite"></div>
+        <form id="chatForm" class="composer">
+          <input id="chatInput" maxlength="4000" placeholder="Escríbele a Sunday..." autocomplete="off" required>
+          <button type="submit" aria-label="Enviar">➤</button>
+        </form>
+        <p id="chatStatus" class="hint">Configura tu clave API en Ajustes para comenzar.</p>
+      </section>
+
+      <section id="memory" class="panel">
+        <div class="panel-heading"><div><h2>Memoria de Sunday</h2><p>Los recuerdos se guardan cifrados en este dispositivo.</p></div></div>
+        <form id="memoryForm" class="stack">
+          <label for="memoryCategory">Categoría</label>
+          <select id="memoryCategory">
+            <option>Personalidad y gustos</option><option>Trabajo</option><option>Comunicación</option><option>Preferencias</option><option>Otro</option>
+          </select>
+          <label for="memoryText">Recuerdo</label>
+          <textarea id="memoryText" rows="3" maxlength="1500" placeholder="Ej.: Prefiero mensajes claros, directos y respetuosos." required></textarea>
+          <button class="primary" type="submit">Guardar recuerdo</button>
+        </form>
+        <div id="memoryList" class="item-list"></div>
+        <button id="clearMemory" class="text-button danger" type="button">Borrar todos los recuerdos</button>
+      </section>
+
+      <section id="tasks" class="panel">
+        <div class="panel-heading"><div><h2>Centro de tareas</h2><p>Registra acciones y define el nivel de autorización.</p></div></div>
+        <form id="taskForm" class="stack">
+          <label for="taskText">¿Qué necesitas hacer?</label>
+          <input id="taskText" maxlength="300" placeholder="Ej.: Preparar una respuesta para un correo" required>
+          <label for="taskMode">Autorización</label>
+          <select id="taskMode">
+            <option value="approval">Pedir aprobación antes de ejecutar</option>
+            <option value="preauthorized">Permitida previamente por mí</option>
+            <option value="draft">Solo preparar un borrador</option>
+          </select>
+          <button class="primary" type="submit">Añadir tarea</button>
+        </form>
+        <div id="taskList" class="item-list"></div>
+      </section>
+
+      <section id="settings" class="panel">
+        <div class="panel-heading"><div><h2>Configuración privada</h2><p>La clave API se cifra antes de guardarse en el teléfono.</p></div></div>
+        <form id="apiForm" class="stack">
+          <label for="apiKey">Clave API de Google AI Studio</label>
+          <input id="apiKey" type="password" autocomplete="off" placeholder="Pega aquí tu clave API">
+          <button class="primary" type="submit">Guardar clave cifrada</button>
+        </form>
+        <p id="apiStatus" class="hint">No compartas tu clave ni la publiques en GitHub.</p>
+        <button id="removeApi" class="text-button danger" type="button">Eliminar clave API guardada</button>
+        <hr>
+        <button id="exportBtn" class="secondary" type="button">Exportar copia cifrada</button>
+        <button id="lockNowBtn" class="secondary" type="button">Bloquear bóveda ahora</button>
+        <p class="hint">La copia exportada está cifrada, pero contiene tus datos privados. Guárdala con cuidado.</p>
+      </section>
+
+      <section class="privacy-note">
+        <span>🔐</span><div><strong>Privacidad primero</strong><p>Recuerdos, tareas, conversaciones y clave API se guardan cifrados en este navegador. Al conversar, el mensaje y el contexto que Sunday necesite se envían a Google Gemini para generar la respuesta.</p></div>
+      </section>
+    </div>
   </main>
-  <footer>SUNDAY IA · Proyecto en desarrollo</footer>
+  <footer>SUNDAY IA · BÓVEDA LOCAL</footer>
   <script src="app.js"></script>
 </body>
 </html>
