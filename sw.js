@@ -1,5 +1,5 @@
-const CACHE = 'sunday-ia-v4';
-const ASSETS = ['./','./index.html','./styles.css','./app.js','./app.js?v=4','./manifest.webmanifest'];
+const CACHE = 'sunday-ia-v5';
+const ASSETS = ['./','./index.html','./styles.css','./app.js','./app.js?v=5','./manifest.webmanifest'];
 self.addEventListener('install', e => e.waitUntil((async()=>{
   const c = await caches.open(CACHE);
   await c.addAll(ASSETS.map(p=>new Request(p,{cache:'reload'})));

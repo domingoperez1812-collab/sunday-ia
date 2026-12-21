@@ -71,6 +71,28 @@
           <button id="approveSuggestion" type="button" class="primary">Guardar recuerdo</button>
           <button id="discardSuggestion" type="button" class="secondary">No guardar</button>
         </article>
+        <article id="actionSuggestion" class="item hidden" aria-live="polite">
+          <h3>Revisar acción</h3>
+          <p id="actionLabel" class="meta"></p>
+          <label for="actionText">Contenido editable</label>
+          <textarea id="actionText" rows="4" maxlength="2000"></textarea>
+          <p id="actionHint" class="hint"></p>
+          <button id="actionApprove" type="button" class="primary">Aprobar acción</button>
+          <button id="actionDiscard" type="button" class="secondary">Cancelar</button>
+        </article>
+        <details class="item">
+          <summary>Acciones disponibles</summary>
+          <p>Pide una acción con lenguaje natural o usa estos comandos directos, sin consumir cuota de IA:</p>
+          <ul>
+            <li><code>/tarea</code> Revisar extintores</li>
+            <li><code>/whatsapp</code> Buenos días, equipo.</li>
+            <li><code>/correo</code> Adjunto el reporte solicitado.</li>
+            <li><code>/copiar</code> Texto para copiar</li>
+            <li><code>/buscar</code> Consulta</li>
+            <li><code>/mapa</code> Cabo Rojo, Pedernales</li>
+          </ul>
+          <p class="hint">Cada acción requiere tu aprobación. Los borradores no se envían automáticamente.</p>
+        </details>
         <p id="chatStatus" class="hint">Configura tu clave API en Ajustes para comenzar.</p>
       </section>
 
@@ -127,6 +149,9 @@
         <label><input type="checkbox" id="memorySuggestionsEnabled" checked> Sugerir recuerdos de mis conversaciones</label>
         <p class="hint">Sunday propone recuerdos en la misma respuesta. Solo se añaden a Memoria si los apruebas. Tus mensajes siguen guardándose en el historial cifrado.</p>
         <hr>
+        <label><input type="checkbox" id="actionsEnabled" checked> Permitir propuestas de acciones</label>
+        <p class="hint">Sunday no puede enviar mensajes, controlar otras aplicaciones ni ejecutar código por sí sola. Las acciones externas requieren revisión y confirmación.</p>
+        <hr>
         <button id="exportBtn" class="secondary" type="button">Exportar copia cifrada</button>
         <button id="lockNowBtn" class="secondary" type="button">Bloquear bóveda ahora</button>
         <p class="hint">La copia exportada está cifrada, pero contiene tus datos privados. Guárdala con cuidado.</p>
@@ -137,7 +162,7 @@
       </section>
     </div>
   </main>
-  <footer>SUNDAY IA · V4 · MEMORIA CON APROBACIÓN</footer>
-  <script src="app.js?v=4"></script>
+  <footer>SUNDAY IA · V5 · ACCIONES CON APROBACIÓN</footer>
+  <script src="app.js?v=5"></script>
 </body>
 </html>
