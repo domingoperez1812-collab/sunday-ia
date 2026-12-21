@@ -3,15 +3,17 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0b1220">
+  <meta name="theme-color" content="#10111e">
   <title>Sunday IA</title>
+  <link rel="icon" type="image/png" href="sunday-icon-192.png">
+  <link rel="apple-touch-icon" href="sunday-icon-192.png">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=6">
 </head>
 <body>
   <header class="topbar">
-    <div class="brand-mark">S</div>
-    <div><strong>SUNDAY IA</strong><small>Tu asistente personal</small></div>
+    <img class="brand-mark" src="sunday-icon-192.png" alt="Logo Sunday IA" width="44" height="44">
+    <div class="brand-name"><strong>Sunday<span> IA</span></strong><small>Asistente personal</small></div>
     <button id="lockBtn" class="small-button hidden" type="button">Bloquear</button>
   </header>
 
@@ -43,22 +45,46 @@
     </section>
 
     <div id="appShell" class="hidden">
+      <div class="capsule-dock">
+        <button id="capsuleToggle" type="button" class="capsule" aria-expanded="false" aria-controls="capsulePanel">
+          <img src="sunday-icon-192.png" alt="" width="34" height="34">
+          <span class="capsule-copy"><strong>Sunday</strong><small id="capsuleState" role="status">Disponible</small></span>
+          <span class="capsule-signal" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+          <span class="capsule-chevron" aria-hidden="true">⌄</span>
+        </button>
+        <section id="capsulePanel" class="capsule-panel hidden" aria-label="Accesos rápidos de Sunday">
+          <div class="capsule-title"><strong>Accesos rápidos</strong><span>En este navegador</span></div>
+          <div class="capsule-shortcuts">
+            <button type="button" data-capsule-tab="chat">Conversar</button>
+            <button type="button" data-capsule-tab="memory">Memoria</button>
+            <button type="button" data-capsule-tab="tasks">Tareas</button>
+            <button type="button" data-capsule-tab="settings">Ajustes</button>
+          </div>
+          <div class="screen-state"><span aria-hidden="true">◉</span><div><strong>Observación de pantalla: desactivada</strong><small>Requiere la futura versión nativa de Android y tu autorización.</small></div></div>
+        </section>
+      </div>
       <section class="hero">
-        <p class="eyebrow">ASISTENTE PERSONAL · EN DESARROLLO</p>
-        <h1>Hola. Soy Sunday.</h1>
-        <p>Tu asistente personal. Tus recuerdos, tareas y configuración cifrada permanecen en este dispositivo.</p>
+        <div class="hero-text"><p class="eyebrow"><span class="online-dot"></span> TU ESPACIO PRIVADO</p>
+        <h1>Hola, soy <span>Sunday.</span></h1>
+        <p>¿En qué te ayudo hoy?</p></div>
+        <img class="hero-mark" src="sunday-icon-192.png" alt="" width="88" height="88">
       </section>
-
       <nav class="tabs" aria-label="Secciones">
-        <button class="tab active" data-tab="chat">Asistente</button>
-        <button class="tab" data-tab="memory">Memoria</button>
-        <button class="tab" data-tab="tasks">Tareas</button>
-        <button class="tab" data-tab="settings">Ajustes</button>
+        <button class="tab active" data-tab="chat"><span aria-hidden="true">◈</span>Asistente</button>
+        <button class="tab" data-tab="memory"><span aria-hidden="true">◉</span>Memoria</button>
+        <button class="tab" data-tab="tasks"><span aria-hidden="true">✓</span>Tareas</button>
+        <button class="tab" data-tab="settings"><span aria-hidden="true">⚙</span>Ajustes</button>
       </nav>
 
       <section id="chat" class="panel active">
-        <div class="panel-heading"><div><h2>Conversación con Sunday</h2><p>Gemini como proveedor principal y OpenRouter como respaldo gratuito automático.</p></div></div>
+        <div class="panel-heading"><div><h2>Conversación</h2><p>Gemini y respaldo automático gratuito</p></div><span class="secure-label">Cifrado local</span></div>
         <div id="chatLog" class="chat-log" aria-live="polite"></div>
+        <div class="quick-prompts" aria-label="Sugerencias de acciones">
+          <button type="button" data-prompt="/tarea ">＋ Tarea</button>
+          <button type="button" data-prompt="/whatsapp ">WhatsApp</button>
+          <button type="button" data-prompt="/mapa ">Mapa</button>
+          <button type="button" data-prompt="/correo ">Correo</button>
+        </div>
         <form id="chatForm" class="composer">
           <input id="chatInput" maxlength="4000" placeholder="Escríbele a Sunday..." autocomplete="off" required>
           <button type="submit" aria-label="Enviar">➤</button>
@@ -162,7 +188,7 @@
       </section>
     </div>
   </main>
-  <footer>SUNDAY IA · V5 · ACCIONES CON APROBACIÓN</footer>
-  <script src="app.js?v=5"></script>
+  <footer>SUNDAY IA · V6 · SUNDAY ORBIT</footer>
+  <script src="app.js?v=6"></script>
 </body>
 </html>

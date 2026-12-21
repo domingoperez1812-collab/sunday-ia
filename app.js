@@ -152,6 +152,7 @@ function lock(){
   if(activeChat){activeChat.abort();activeChat=null;}
   cryptoKey=null;vault=null;
   clearSuggestion();clearAction();
+  if(typeof closeCapsule==="function")closeCapsule();
   for(const id of ["chatLog","memoryList","taskList"])$(id).textContent="";
   for(const id of ["chatInput","memoryText","taskText","apiKey","openRouterKey"])$(id).value="";
   $("chatForm").querySelector("button").disabled=false;
@@ -377,3 +378,48 @@ if(!window.isSecureContext||!crypto?.subtle){
   const stored=getStored();show(stored?"unlockScreen":"setupScreen");
 }
 if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}
+
+function closeCapsule(){
+  $("capsulePanel").classList.add("hidden");
+  $("capsuleToggle").setAttribute("aria-expanded","false");
+}
+$("capsuleToggle").addEventListener("click",()=>{
+  const open=$("capsuleToggle").getAttribute("aria-expanded")==="true";
+  if(open)closeCapsule();
+  else{
+    $("capsulePanel").classList.remove("hidden");
+    $("capsuleToggle").setAttribute("aria-expanded","true");
+  }
+  touch();
+});
+document.querySelectorAll("[data-capsule-tab]").forEach(btn=>btn.addEventListener("click",()=>{
+  const tab=document.querySelector('.tab[data-tab="'+btn.dataset.capsuleTab+'"]');
+  if(tab)tab.click();
+  closeCapsule();
+  if(btn.dataset.capsuleTab==="chat")$("chatInput").focus();
+}));
+document.querySelectorAll("[data-prompt]").forEach(btn=>btn.addEventListener("click",()=>{
+  if(!vault||activeChat)return;
+  $("chatInput").value=btn.dataset.prompt;
+  $("chatInput").focus();touch();
+}));
+function refreshCapsule(){
+  if(!vault)return;
+  const status=$("chatStatus").textContent||"";
+  let mode="ready",label="Disponible";
+  if(activeChat){mode="working";label="Pensando…";}
+  else if(pendingAction){mode="review";label="Acción por aprobar";}
+  else if(pendingMemory){mode="review";label="Recuerdo por revisar";}
+  else if(/^Respuesta recibida/.test(status)){label=status.includes("OpenRouter")?"OpenRouter · gratuito":"Gemini";}
+  else if(!vault.apiKey&&!vault.openRouterKey){label="Configura tu IA";}
+  $("capsuleState").textContent=label;
+  $("capsuleToggle").dataset.state=mode;
+}
+if(typeof MutationObserver!=="undefined"){
+  const observer=new MutationObserver(()=>refreshCapsule());
+  observer.observe($("chatStatus"),{childList:true,characterData:true,subtree:true});
+  observer.observe($("actionSuggestion"),{attributes:true,attributeFilter:["class"]});
+  observer.observe($("memorySuggestion"),{attributes:true,attributeFilter:["class"]});
+  observer.observe($("appShell"),{attributes:true,attributeFilter:["class"]});
+  observer.observe($("chatForm").querySelector("button"),{attributes:true,attributeFilter:["disabled"]});
+}
