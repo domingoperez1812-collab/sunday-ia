@@ -1,5 +1,5 @@
-const CACHE = 'sunday-ia-v6';
-const ASSETS = ['./','./index.html','./styles.css','./styles.css?v=6','./app.js','./app.js?v=6','./sunday-icon-192.png','./sunday-icon-512.png','./manifest.webmanifest'];
+const CACHE = 'sunday-ia-v13';
+const ASSETS = ['./','./index.html','./styles.css','./styles.css?v=13','./app.js','./app.js?v=13','./sunday-icon-192.png','./sunday-icon-512.png','./manifest.webmanifest','./accounts.js?v=13','./firebase-config.js?v=13'];
 self.addEventListener('install', e => e.waitUntil((async()=>{
   const c = await caches.open(CACHE);
   await c.addAll(ASSETS.map(p=>new Request(p,{cache:'reload'})));

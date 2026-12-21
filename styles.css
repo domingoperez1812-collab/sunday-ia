@@ -21,3 +21,5 @@ input,textarea,select{width:100%;max-width:100%;border:1px solid #3d405a;border-
 .privacy-note{display:flex;gap:10px;margin-top:16px;background:#151829;border:1px solid var(--line);border-radius:17px;padding:13px}.privacy-note strong{font-size:13px}.privacy-note p{font-size:11px;margin:3px 0 0;color:var(--muted)}.privacy-note span{font-size:19px}hr{border:0;border-top:1px solid var(--line);margin:18px 0}footer{text-align:center;padding:4px 16px 20px;color:#9b9bb6;font-size:10px;letter-spacing:.08em}.danger{color:var(--danger)}
 @media(max-width:380px){main{padding-inline:12px}.topbar{padding-inline:14px}.panel{padding:13px}.hero{padding:18px 14px}.hero-mark{width:62px;height:62px}.secure-label{font-size:9px;padding:4px 5px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+#accountEntry{margin-left:auto}#accountEntry+#lockBtn{margin-left:0}#accountScreen .secondary{margin-top:4px}#accountSetupOptions input,#cloudPanel input{margin-top:6px}#cloudPanel{margin-top:13px}#accountBadge{color:var(--mint)}

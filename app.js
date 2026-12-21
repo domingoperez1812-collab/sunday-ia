@@ -1,5 +1,5 @@
 const $ = id => document.getElementById(id);
-const STORE_KEY = "sunday_vault_v1";
+let STORE_KEY = "sunday_vault_v1";
 const PBKDF2_ITERATIONS = 310000;
 const MODEL = "gemini-3.8-flash";
 const OPENROUTER_MODEL = "openrouter/free";
@@ -20,7 +20,7 @@ const ACTIONS = Object.freeze({
 let saveQueue = Promise.resolve();
 const MEMORY_CATEGORIES = ["Personalidad y gustos","Trabajo","Comunicación","Preferencias","Otro"];
 
-const b64 = bytes => btoa(String.fromCharCode(...new Uint8Array(bytes)));
+const b64 = bytes => {const a=new Uint8Array(bytes);let s="";for(let i=0;i<a.length;i+=8192)s+=String.fromCharCode(...a.subarray(i,i+8192));return btoa(s);};
 const unb64 = value => Uint8Array.from(atob(value), c => c.charCodeAt(0));
 const enc = new TextEncoder();
 const dec = new TextDecoder();
@@ -44,10 +44,10 @@ async function decryptVault(record,key){
 function emptyVault(){return {apiKey:"",openRouterKey:"",memories:[],tasks:[],messages:[],memorySuggestions:true,actionsEnabled:true};}
 function persist(){
   if(!cryptoKey||!vault)return Promise.resolve();
-  const key=cryptoKey, snapshot=JSON.parse(JSON.stringify(vault)), salt=getStored().salt;
+  const storage=STORE_KEY, key=cryptoKey, snapshot=JSON.parse(JSON.stringify(vault)), salt=getStored().salt;
   const job=saveQueue.catch(()=>{}).then(async()=>{
     const record=await encryptVault(snapshot,key);
-    setStored({version:1,salt,record});
+    localStorage.setItem(storage,JSON.stringify({version:1,salt,record}));
   });
   saveQueue=job;
   return job;
@@ -146,7 +146,7 @@ function offerSuggestion(suggestion){
   $("suggestedMemoryCategory").textContent=suggestion.category;
   $("memorySuggestion").classList.remove("hidden");
 }
-function show(id){["setupScreen","unlockScreen","appShell"].forEach(x=>$(x).classList.toggle("hidden",x!==id));}
+function show(id){["setupScreen","unlockScreen","appShell","accountScreen"].forEach(x=>$(x).classList.toggle("hidden",x!==id));}
 function lock(){
   clearTimeout(lockTimer);lockTimer=null;
   if(activeChat){activeChat.abort();activeChat=null;}
@@ -159,6 +159,7 @@ function lock(){
   $("lockBtn").classList.add("hidden");
   $("masterPassword").value="";
   $("newPassword").value="";$("confirmPassword").value="";
+  $("accountRestorePassword").value="";$("cloudPassword").value="";
   show("unlockScreen");
 }
 function scheduleLock(){
@@ -187,10 +188,12 @@ function render(){
   $("chatStatus").textContent=vault.apiKey?"Gemini es el proveedor principal." : vault.openRouterKey?"OpenRouter gratuito está configurado.":"Configura Gemini u OpenRouter en Ajustes para comenzar.";
 }
 async function unlockWith(password){
+  const storage=STORE_KEY;
   await saveQueue.catch(()=>{});
-  const stored=getStored();
-  cryptoKey=await deriveKey(password,unb64(stored.salt));
-  vault=await decryptVault(stored.record,cryptoKey);
+  const stored=getStored();const candidate=await deriveKey(password,unb64(stored.salt));
+  const result=await decryptVault(stored.record,candidate);
+  if(storage!==STORE_KEY)throw new Error("Sesión modificada.");
+  cryptoKey=candidate;vault=result;
   if(typeof vault.openRouterKey!=="string") vault.openRouterKey="";
   if(typeof vault.apiKey!=="string") vault.apiKey="";
   if(typeof vault.memorySuggestions!=="boolean")vault.memorySuggestions=true;
@@ -200,18 +203,22 @@ async function unlockWith(password){
 }
 $("setupForm").addEventListener("submit",async e=>{
   e.preventDefault();
+  if(getStored())return;
+  const storage=STORE_KEY;
   const p=$("newPassword").value, c=$("confirmPassword").value;
   if(p.length<10){alert("Usa al menos 10 caracteres.");return;}
   if(p!==c){alert("Las contraseñas no coinciden.");return;}
   const salt=crypto.getRandomValues(new Uint8Array(16));
-  cryptoKey=await deriveKey(p,salt);vault=emptyVault();
+  const newKey=await deriveKey(p,salt);const newVault=emptyVault();
   // Importa los datos del prototipo anterior y los cifra en la bóveda nueva.
-  try { vault.memories=JSON.parse(localStorage.getItem("sunday_memories")||"[]"); } catch {}
-  try { vault.tasks=JSON.parse(localStorage.getItem("sunday_tasks")||"[]"); } catch {}
-  try { vault.messages=JSON.parse(localStorage.getItem("sunday_messages")||"[]"); } catch {}
-  const record=await encryptVault(vault,cryptoKey);
+  if(storage==="sunday_vault_v1")try { newVault.memories=JSON.parse(localStorage.getItem("sunday_memories")||"[]"); } catch {}
+  if(storage==="sunday_vault_v1")try { newVault.tasks=JSON.parse(localStorage.getItem("sunday_tasks")||"[]"); } catch {}
+  if(storage==="sunday_vault_v1")try { newVault.messages=JSON.parse(localStorage.getItem("sunday_messages")||"[]"); } catch {}
+  const record=await encryptVault(newVault,newKey);
+  if(storage!==STORE_KEY||getStored())return;
+  cryptoKey=newKey;vault=newVault;
   setStored({version:1,salt:b64(salt),record});
-  ["sunday_memories","sunday_tasks","sunday_messages"].forEach(k=>localStorage.removeItem(k));
+  if(storage==="sunday_vault_v1")["sunday_memories","sunday_tasks","sunday_messages"].forEach(k=>localStorage.removeItem(k));
   show("appShell");render();touch();
 });
 $("unlockForm").addEventListener("submit",async e=>{

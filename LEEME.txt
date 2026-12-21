@@ -1,0 +1,8 @@
+CORRECCIÓN V13: configuración pública Firebase corregida con el valor copiado de la consola. Diagnóstico de acceso con códigos sanitizados; no incluye claves ni contraseñas. Conexión real pendiente de prueba.
+
+Sunday IA V13 — versión web para PC y móvil.
+Extraer el ZIP y subir los archivos de la aplicación a la raíz del repositorio web sunday-ia, sustituyendo los anteriores. Mantener la misma dirección HTTPS para conservar el almacenamiento local.
+No cambiar el repositorio privado Android con estos archivos.
+Firebase usa su proyecto sunday-ia en Spark. Las reglas firestore.rules ya se indicaron en la consola; este archivo es una referencia y no es necesario subirlo al sitio web.
+Usa la misma cuenta y contraseña maestra de Android para recuperar tu copia cifrada. Transferencia manual; cada dispositivo tiene sus propias claves API. No se comparte ChatGPT ni se incluye en esta versión web. El borrado o sustitución de datos requiere confirmación.
+Pruebas locales simuladas completadas; no se ha probado con el Firebase real.
