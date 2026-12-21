@@ -103,8 +103,8 @@ function requireCloudSession(){
   return accountSession;
 }
 function cloudUrl(session){return "https://firestore.googleapis.com/v1/projects/"+encodeURIComponent(accountConfig.projectId)+"/databases/(default)/documents/sundayAccounts/"+encodeURIComponent(session.uid);}
-async function cloudRead(session){
-  const res=await fetch(cloudUrl(session),{headers:{Authorization:"Bearer "+session.token},cache:"no-store"});
+async function cloudRead(session,signal){
+  const res=await fetch(cloudUrl(session),{headers:{Authorization:"Bearer "+session.token},cache:"no-store",signal});
   if(res.status===404)return null;
   if(!res.ok)throw new Error("No se pudo acceder a tu copia. Comprueba la sesión y las reglas de Firebase.");
   return await res.json();
@@ -125,7 +125,8 @@ function sourceRecord(doc){
   return checkAccountRecord(JSON.parse(value));
 }
 async function uploadCloud(){
-  if(cloudBusy||!vault)return;
+  if(cloudBusy){cloudError("Hay otra operación de copia en curso. Intenta de nuevo en unos segundos.");return;}
+  if(!vault)return;
   cloudBusy=true;
   try{
     const session=requireCloudSession(),source=vault,key=cryptoKey,stored=getStored(),epoch=accountEpoch;
@@ -140,6 +141,7 @@ async function uploadCloud(){
     const precondition=previous?"currentDocument.updateTime="+encodeURIComponent(previous.updateTime):"currentDocument.exists=false";
     const res=await fetch(cloudUrl(session)+"?"+precondition,{method:"PATCH",headers:{Authorization:"Bearer "+session.token,"Content-Type":"application/json"},body:JSON.stringify({fields:{snapshot:{stringValue:value},schema:{integerValue:"1"}}})});
     if(!res.ok)throw new Error("No se guardó la copia. Puede haber cambiado en otro dispositivo o estar bloqueada por las reglas.");
+    if(typeof markManualSync==="function"&&accountSession===session&&vault===source&&accountEpoch===epoch)await markManualSync(snapshot);
     cloudError("Copia cifrada guardada en tu cuenta. Las claves API permanecen en este dispositivo.");
   }catch(e){cloudError(e.message);}finally{cloudBusy=false;}
 }
@@ -166,7 +168,7 @@ async function restoreCloud(password,initial){
       clearSuggestion();clearAction();
       Object.assign(localVault,data);await persist();
     }
-    if(accountEpoch===epoch&&vault){show("appShell");render();touch();}
+    if(accountEpoch===epoch&&vault){if(typeof markManualSync==="function")await markManualSync(data);if(accountEpoch===epoch&&vault){show("appShell");render();touch();}}
     cloudError("Copia restaurada. Configura tus claves API locales si es un dispositivo nuevo.");
   }catch(e){cloudError(e.name==="OperationError"?"Contraseña maestra incorrecta o copia dañada.":e.message);}
   finally{cloudBusy=false;}

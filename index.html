@@ -9,7 +9,7 @@
   <link rel="icon" type="image/png" href="sunday-icon-192.png">
   <link rel="apple-touch-icon" href="sunday-icon-192.png">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="styles.css?v=13">
+  <link rel="stylesheet" href="styles.css?v=15">
 </head>
 <body>
   <header class="topbar">
@@ -19,6 +19,7 @@
   </header>
 
   <main>
+    <p id="syncNotice" class="hint hidden" role="status"></p>
     <section id="accountScreen" class="auth-card hidden">
       <p class="eyebrow">SUNDAY IA · CUENTAS</p>
       <h1>Tu cuenta Sunday</h1>
@@ -152,7 +153,7 @@
       </section>
 
       <section id="memory" class="panel">
-        <div class="panel-heading"><div><h2>Memoria de Sunday</h2><p>Los recuerdos se guardan cifrados en este dispositivo.</p></div></div>
+        <div class="panel-heading"><div><h2>Memoria de Sunday</h2><p>Busca recuerdos aprobados o escribe «Recuerda que...» en el chat para proponer uno, sin gastar consultas de IA.</p></div></div>
         <form id="memoryForm" class="stack">
           <label for="memoryCategory">Categoría</label>
           <select id="memoryCategory">
@@ -162,7 +163,7 @@
           <textarea id="memoryText" rows="3" maxlength="1500" placeholder="Ej.: Prefiero mensajes claros, directos y respetuosos." required></textarea>
           <button class="primary" type="submit">Guardar recuerdo</button>
         </form>
-        <div id="memoryList" class="item-list"></div>
+        <label for="memorySearch">Buscar recuerdos</label><input id="memorySearch" type="search" placeholder="Busca por texto o categoría"><p id="memoryCount" class="hint" role="status"></p><div id="memoryList" class="item-list"></div>
         <button id="clearMemory" class="text-button danger" type="button">Borrar todos los recuerdos</button>
       </section>
 
@@ -215,7 +216,11 @@
         </div>
         <div id="cloudPanel" class="item hidden">
           <h3>Copia cifrada entre dispositivos</h3>
-          <p class="hint">Solo se sube cuando tú lo decides. La copia reemplaza la anterior y no incluye las claves API de configuración. Tus mensajes podrían contener datos privados: revísalos antes.</p>
+          <label><input id="autoSyncEnabled" type="checkbox"> Sincronización automática en este dispositivo</label>
+          <p class="hint">Opcional. Solo con cuenta activa, bóveda abierta y aplicación visible. Sincroniza recuerdos, tareas y conversaciones cifrados; no incluye las claves API de configuración. Revisa si escribiste secretos en tus conversaciones antes de activar. Si hay cambios distintos en ambos dispositivos, se detiene sin reemplazarlos.</p>
+          <button id="autoSyncNow" type="button" class="secondary">Comprobar sincronización</button>
+          <p id="autoSyncStatus" role="status" class="hint">Desactivada.</p>
+          <p class="hint">También puedes guardar una copia manual. La copia reemplaza la anterior y no incluye las claves API de configuración. Tus mensajes podrían contener datos privados: revísalos antes.</p>
           <button type="button" id="cloudUpload" class="primary">Guardar copia cifrada en mi cuenta</button>
           <hr><label for="cloudPassword">Contraseña maestra de la copia</label>
           <input id="cloudPassword" type="password" autocomplete="current-password">
@@ -232,9 +237,10 @@
       </section>
     </div>
   </main>
-  <footer>SUNDAY IA · V13 · ORBIT CUENTAS</footer>
-  <script src="firebase-config.js?v=13"></script>
-  <script src="app.js?v=13"></script>
-  <script src="accounts.js?v=13"></script>
+  <footer>SUNDAY IA · V15 · ORBIT CUENTAS</footer>
+  <script src="firebase-config.js?v=15"></script>
+  <script src="app.js?v=15"></script>
+  <script src="accounts.js?v=15"></script>
+  <script src="sync.js?v=15"></script>
 </body>
 </html>

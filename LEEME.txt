@@ -1,8 +1,10 @@
-CORRECCIÓN V13: configuración pública Firebase corregida con el valor copiado de la consola. Diagnóstico de acceso con códigos sanitizados; no incluye claves ni contraseñas. Conexión real pendiente de prueba.
+V15: sincronización opcional de copias cifradas y memoria mejorada. Sin cambios de reglas de Firebase.
 
-Sunday IA V13 — versión web para PC y móvil.
+Sunday IA V15 — versión web para PC y móvil.
 Extraer el ZIP y subir los archivos de la aplicación a la raíz del repositorio web sunday-ia, sustituyendo los anteriores. Mantener la misma dirección HTTPS para conservar el almacenamiento local.
 No cambiar el repositorio privado Android con estos archivos.
 Firebase usa su proyecto sunday-ia en Spark. Las reglas firestore.rules ya se indicaron en la consola; este archivo es una referencia y no es necesario subirlo al sitio web.
-Usa la misma cuenta y contraseña maestra de Android para recuperar tu copia cifrada. Transferencia manual; cada dispositivo tiene sus propias claves API. No se comparte ChatGPT ni se incluye en esta versión web. El borrado o sustitución de datos requiere confirmación.
+Usa la misma cuenta y contraseña maestra de Android para recuperar tu copia cifrada. Sincronización automática opcional en Ajustes, con detección de conflictos; manual disponible; cada dispositivo tiene sus propias claves API. No se comparte ChatGPT ni se incluye en esta versión web. El borrado o sustitución de datos requiere confirmación.
 Pruebas locales simuladas completadas; no se ha probado con el Firebase real.
+
+V15: activa Sincronización automática por separado en cada dispositivo. Comprueba los cambios locales con una espera de hasta unos 20 segundos y revisa la nube cada 2 minutos mientras está visible y desbloqueada. Máximo 100 consultas automáticas diarias por cuenta en este dispositivo. Si vence la sesión, vuelve a iniciar sesión. Las claves configuradas nunca se incluyen en la copia; los secretos escritos en conversaciones sí podrían estar incluidos en el contenido cifrado. No utilizar varias pestañas a la vez. Memoria: busca recuerdos y prueba «Recuerda que prefiero...», con aprobación, incluso sin proveedor de IA.
