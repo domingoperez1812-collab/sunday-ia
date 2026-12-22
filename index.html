@@ -2,14 +2,14 @@
 <html lang="es">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src https://generativelanguage.googleapis.com https://openrouter.ai https://identitytoolkit.googleapis.com https://firestore.googleapis.com; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src https://generativelanguage.googleapis.com https://openrouter.ai https://identitytoolkit.googleapis.com https://firestore.googleapis.com https://es.wikipedia.org https://en.wikipedia.org https://api.crossref.org; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#10111e">
   <title>Sunday IA</title>
   <link rel="icon" type="image/png" href="sunday-icon-192.png">
   <link rel="apple-touch-icon" href="sunday-icon-192.png">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="styles.css?v=15.1">
+  <link rel="stylesheet" href="styles.css?v=15.2">
 </head>
 <body>
   <header class="topbar">
@@ -88,6 +88,7 @@
             <button type="button" data-capsule-tab="chat">Conversar</button>
             <button type="button" data-capsule-tab="memory">Memoria</button>
             <button type="button" data-capsule-tab="tasks">Tareas</button>
+            <button type="button" data-capsule-tab="workbench">Investigar</button>
             <button type="button" data-capsule-tab="settings">Ajustes</button>
           </div>
           <div class="screen-state"><span aria-hidden="true">◉</span><div><strong>Observación de pantalla: desactivada</strong><small>Requiere la futura versión nativa de Android y tu autorización.</small></div></div>
@@ -103,6 +104,7 @@
         <button class="tab active" data-tab="chat"><span aria-hidden="true">◈</span>Asistente</button>
         <button class="tab" data-tab="memory"><span aria-hidden="true">◉</span>Memoria</button>
         <button class="tab" data-tab="tasks"><span aria-hidden="true">✓</span>Tareas</button>
+        <button class="tab" data-tab="workbench"><span aria-hidden="true">⌕</span>Investigar</button>
         <button class="tab" data-tab="settings"><span aria-hidden="true">⚙</span>Ajustes</button>
       </nav>
 
@@ -183,6 +185,42 @@
         <div id="taskList" class="item-list"></div>
       </section>
 
+      <section id="workbench" class="panel">
+        <div class="panel-heading"><div><h2>Investigar y trabajar</h2><p>Encuentra fuentes y guarda tus notas con aprobación.</p></div></div>
+        <form id="webSearch" class="stack">
+          <label for="webQuery">¿Qué quieres investigar?</label>
+          <input id="webQuery" maxlength="180" required placeholder="Ej.: controles de ruido en el trabajo">
+          <label for="webMode">Fuentes</label>
+          <select id="webMode"><option value="wiki">Wikipedia</option><option value="papers">Artículos y referencias · Crossref</option><option value="both">Wikipedia y Crossref</option></select>
+          <p class="hint">Solo se envía la consulta a las fuentes elegidas, no la bóveda ni el chat. No escribas datos privados.</p>
+          <div class="bench-actions"><button id="webSubmit" class="primary" type="submit">Buscar fuentes</button><button id="webStop" class="secondary" type="button" disabled>Detener</button></div>
+        </form>
+        <p id="workbenchStatus" class="hint" role="status"></p>
+        <div id="webResults" class="item-list"></div>
+        <a id="webMore" class="source-link hidden" href="https://www.google.com/" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Abrir búsqueda general en Google ↗</a>
+        <button id="webMakeDraft" class="secondary" type="button" disabled>Preparar nota con estas fuentes</button>
+        <hr>
+        <h3>Escritorio supervisado</h3>
+        <p class="hint">Abre un TXT o Markdown que tú selecciones, edita el borrador y revisa qué se guardará. No se abre ninguna app del escritorio ni se ejecutan comandos.</p>
+        <div class="stack">
+          <label for="deskRead">Abrir texto local</label>
+          <input id="deskRead" type="file" accept=".txt,.md,text/plain,text/markdown">
+          <label for="deskName">Nombre de la nota</label>
+          <input id="deskName" maxlength="46" placeholder="Informe breve">
+          <label for="deskText">Borrador local</label>
+          <textarea id="deskText" rows="6" maxlength="80000"></textarea>
+          <button id="deskPrepare" class="primary" type="button">Revisar antes de guardar</button>
+        </div>
+        <section id="deskPlan" class="item hidden">
+          <h4>¿Guardar este TXT?</h4>
+          <p id="deskPlanName" class="meta"></p>
+          <pre id="deskPlanBody" class="desk-preview"></pre>
+          <button id="deskSave" class="primary" type="button">Aprobar y elegir carpeta</button>
+          <button id="deskDownload" class="secondary" type="button">Aprobar y descargar TXT</button>
+          <button id="deskCancel" class="secondary" type="button">Cancelar</button>
+        </section>
+        <p id="deskStatus" class="hint" role="status"></p>
+      </section>
       <section id="settings" class="panel">
         <div class="panel-heading"><div><h2>Configuración privada</h2><p>La clave API se cifra antes de guardarse en el teléfono.</p></div></div>
         <form id="apiForm" class="stack">
@@ -237,10 +275,11 @@
       </section>
     </div>
   </main>
-  <footer>SUNDAY IA · V15.1 · ORBIT CUENTAS</footer>
-  <script src="firebase-config.js?v=15.1"></script>
-  <script src="app.js?v=15.1"></script>
-  <script src="accounts.js?v=15.1"></script>
-  <script src="sync.js?v=15.1"></script>
+  <footer>SUNDAY IA · V15.2 · ORBIT CUENTAS</footer>
+  <script src="firebase-config.js?v=15.2"></script>
+  <script src="app.js?v=15.2"></script>
+  <script src="accounts.js?v=15.2"></script>
+  <script src="sync.js?v=15.2"></script>
+  <script src="workbench.js?v=15.2"></script>
 </body>
 </html>

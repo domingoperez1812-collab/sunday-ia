@@ -169,6 +169,7 @@ function offerSuggestion(suggestion){
 }
 function show(id){["setupScreen","unlockScreen","appShell","accountScreen"].forEach(x=>$(x).classList.toggle("hidden",x!==id));}
 function lock(){
+  if(typeof window.sundayWorkbenchLock==="function")window.sundayWorkbenchLock();
   clearTimeout(lockTimer);lockTimer=null;
   if(activeChat){activeChat.abort();activeChat=null;}
   cryptoKey=null;vault=null;
@@ -347,6 +348,7 @@ $("chatForm").addEventListener("submit",async e=>{
   e.preventDefault();if(!vault||activeChat)return;const text=$("chatInput").value.trim();if(!text)return;
   if((pendingMemory||pendingAction)&&!confirm("Hay una propuesta pendiente. ¿Descartarla y enviar el nuevo mensaje?"))return;
   clearSuggestion();clearAction();
+  if(typeof window.sundayWorkbenchCommand==="function"&&window.sundayWorkbenchCommand(text)){$("chatInput").value="";touch();return;}
   const requested=/^(?:\/recordar\s+|(?:Sunday[, ]+)?recuerda(?:\s+que)?\s+)([\s\S]+)$/iu.exec(text);
   if(requested){
     const fact=requested[1].trim();

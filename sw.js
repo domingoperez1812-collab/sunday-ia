@@ -1,6 +1,6 @@
-const CACHE = 'sunday-ia-v15.1';
+const CACHE = 'sunday-ia-v15.2';
 const PAGE = new URL('./index.html',self.registration.scope).href;
-const ASSETS = ['./index.html','./styles.css?v=15.1','./app.js?v=15.1','./sunday-icon-192.png','./sunday-icon-512.png','./manifest.webmanifest','./accounts.js?v=15.1','./firebase-config.js?v=15.1','./sync.js?v=15.1'];
+const ASSETS = ['./index.html','./styles.css?v=15.2','./app.js?v=15.2','./sunday-icon-192.png','./sunday-icon-512.png','./manifest.webmanifest','./accounts.js?v=15.2','./firebase-config.js?v=15.2','./sync.js?v=15.2','./workbench.js?v=15.2'];
 const STATIC = new Set(ASSETS.map(x=>new URL(x,self.registration.scope).href));
 self.addEventListener('install',e=>e.waitUntil((async()=>{
   const cache=await caches.open(CACHE);

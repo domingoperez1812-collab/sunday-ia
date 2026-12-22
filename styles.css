@@ -23,3 +23,5 @@ input,textarea,select{width:100%;max-width:100%;border:1px solid #3d405a;border-
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 
 #accountEntry{margin-left:auto}#accountEntry+#lockBtn{margin-left:0}#accountScreen .secondary{margin-top:4px}#accountSetupOptions input,#cloudPanel input{margin-top:6px}#cloudPanel{margin-top:13px}#accountBadge{color:var(--mint)}
+
+.bench-actions{display:flex;gap:8px}.source-link{color:var(--mint);overflow-wrap:anywhere}.desk-preview{max-height:240px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:inherit}.tab[data-tab="workbench"]{overflow-wrap:anywhere}
