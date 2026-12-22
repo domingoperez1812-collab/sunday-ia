@@ -25,6 +25,26 @@ const unb64 = value => Uint8Array.from(atob(value), c => c.charCodeAt(0));
 const enc = new TextEncoder();
 const dec = new TextDecoder();
 
+async function requestJSON(url, options={}, timeout=15000){
+  const {signal:parent,...init}=options;
+  const controller=new AbortController();
+  if(parent?.aborted) throw new DOMException("Solicitud cancelada.", "AbortError");
+  const stop=()=>controller.abort();
+  parent?.addEventListener("abort",stop,{once:true});
+  let expired=false;
+  const timer=setTimeout(()=>{expired=true;controller.abort();},timeout);
+  try{
+    const response=await fetch(url,{...init,signal:controller.signal});
+    let data=null;
+    try{data=await response.json();}catch(error){if(controller.signal.aborted)throw error;}
+    return {response,data};
+  }catch(error){
+    if(expired)throw new Error("El servicio tardó demasiado. Vuelve a intentar.");
+    throw error;
+  }finally{
+    clearTimeout(timer);parent?.removeEventListener("abort",stop);
+  }
+}
 function getStored(){ try{return JSON.parse(localStorage.getItem(STORE_KEY)||"null");}catch{return null;} }
 function setStored(value){ localStorage.setItem(STORE_KEY, JSON.stringify(value)); }
 
@@ -205,11 +225,11 @@ function render(){
   $("chatStatus").textContent=vault.apiKey?"Gemini es el proveedor principal." : vault.openRouterKey?"OpenRouter gratuito está configurado.":"Configura Gemini u OpenRouter en Ajustes para comenzar.";
 }
 async function unlockWith(password){
-  const storage=STORE_KEY;
+  const storage=STORE_KEY, epoch=accountEpoch;
   await saveQueue.catch(()=>{});
   const stored=getStored();const candidate=await deriveKey(password,unb64(stored.salt));
   const result=await decryptVault(stored.record,candidate);
-  if(storage!==STORE_KEY)throw new Error("Sesión modificada.");
+  if(storage!==STORE_KEY||epoch!==accountEpoch)throw new Error("Sesión modificada.");
   cryptoKey=candidate;vault=result;
   if(typeof vault.openRouterKey!=="string") vault.openRouterKey="";
   if(typeof vault.apiKey!=="string") vault.apiKey="";
@@ -367,26 +387,27 @@ $("chatForm").addEventListener("submit",async e=>{
   if(allowSuggestions)system+='\nResponde normalmente. Solo si el último mensaje del usuario contiene un gusto, preferencia, ocupación o dato estable explícito y útil que no figure en sus recuerdos, añade al FINAL una línea con este formato exacto: [RECUERDO_SUNDAY] {"category":"Preferencias","text":"cita literal del último mensaje del usuario"}. Categorías válidas: '+MEMORY_CATEGORIES.join(", ")+'. La cita debe ser literal, breve y de máximo 300 caracteres. Nunca propongas secretos, credenciales, identificadores, información médica o financiera, datos íntimos ni datos de terceros. Si no hay un recuerdo claro, no añadas la línea. No digas que ya guardaste nada.';
   if(allowActions)system+='\nCAPACIDADES: Si el último mensaje pide explícitamente ejecutar una acción, puedes proponer UNA acción al final de tu respuesta mediante una única línea: [ACCION_SUNDAY] {"type":"task","text":"contenido para revisar"}. Tipos permitidos: task (registrar tarea, máximo 300 caracteres), whatsapp (preparar borrador, máximo 1500), email (preparar cuerpo de correo, máximo 1500), copy (copiar texto, máximo 2000), search (abrir búsqueda Google, máximo 300), maps (abrir búsqueda Google Maps, máximo 300). No incluyas destinatarios ni URL de ejecución ni código, no propongas acciones no solicitadas ni secretos. Nunca digas que ya se ejecutó o envió un mensaje. La persona debe revisar y aprobar la propuesta; WhatsApp y correo requieren que el usuario elija contacto y envíe manualmente. Si no se puede hacer, explícalo. No combines una propuesta de acción y de recuerdo en la misma respuesta.';
   const geminiContents=recent.map(m=>({role:m.role==="assistant"?"model":"user",parts:[{text:m.content}]}));
-  const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
   async function geminiRequest(){
-    const contents=geminiContents;
-    let lastError;
-    for(let attempt=0;attempt<2;attempt++){
-      try{
-        if(!current())throw new Error("Cancelado");
-        const response=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`,{method:"POST",signal:controller.signal,headers:{"Content-Type":"application/json","x-goog-api-key":geminiKey},body:JSON.stringify({systemInstruction:{parts:[{text:system}]},contents,generationConfig:{temperature:0.7,maxOutputTokens:1200}})});
-        const data=await response.json();
-        if(!response.ok){const err=new Error(data.error?.message||`Error HTTP ${response.status}`);err.status=response.status;throw err;}
-        const answer=data.candidates?.[0]?.content?.parts?.map(p=>p.text||"").join("").trim();if(!answer)throw new Error("Gemini no devolvió texto.");return answer;
-      }catch(err){lastError=err;const retryable=current()&&(!err.status||err.status===408||err.status===429||err.status>=500);if(!retryable||attempt===1)break;await sleep(1200*(2**attempt));}
+    const {response,data}=await requestJSON(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`,{method:"POST",signal:controller.signal,headers:{"Content-Type":"application/json","x-goog-api-key":geminiKey},body:JSON.stringify({systemInstruction:{parts:[{text:system}]},contents:geminiContents,generationConfig:{temperature:0.7,maxOutputTokens:1200}})},16000);
+    if(!response.ok){
+      if(response.status===429)throw new Error("Gemini alcanzó su límite de uso.");
+      throw new Error("Gemini no está disponible (HTTP "+response.status+").");
     }
-    throw lastError;
+    const answer=data?.candidates?.[0]?.content?.parts?.filter(p=>!p.thought).map(p=>p.text||"").join("").trim();
+    if(!answer)throw new Error("Gemini no devolvió texto.");
+    return answer;
   }
   async function openRouterRequest(){
     const messages=[{role:"system",content:system},...recent];
-    const response=await fetch("https://openrouter.ai/api/v1/chat/completions",{method:"POST",signal:controller.signal,headers:{"Authorization":`Bearer ${openRouterKey}`,"Content-Type":"application/json","HTTP-Referer":"https://domingoperez1812-collab.github.io/sunday-ia/","X-Title":"Sunday IA"},body:JSON.stringify({model:OPENROUTER_MODEL,messages,temperature:0.7,max_tokens:1200})});
-    const data=await response.json();if(!response.ok)throw new Error(data.error?.message||`OpenRouter HTTP ${response.status}`);
-    const answer=data.choices?.[0]?.message?.content?.trim();if(!answer)throw new Error("El modelo gratuito no devolvió texto.");return answer;
+    const {response,data}=await requestJSON("https://openrouter.ai/api/v1/chat/completions",{method:"POST",signal:controller.signal,headers:{"Authorization":`Bearer ${openRouterKey}`,"Content-Type":"application/json","HTTP-Referer":"https://domingoperez1812-collab.github.io/sunday-ia/","X-Title":"Sunday IA"},body:JSON.stringify({model:OPENROUTER_MODEL,messages,temperature:0.7,max_tokens:1200})},22000);
+    if(!response.ok){
+      if(response.status===429)throw new Error("OpenRouter alcanzó su límite gratuito. Inténtalo más tarde.");
+      throw new Error("OpenRouter no está disponible (HTTP "+response.status+").");
+    }
+    const content=data?.choices?.[0]?.message?.content;
+    const answer=typeof content==="string"?content.trim():"";
+    if(!answer)throw new Error("El modelo gratuito no devolvió texto.");
+    return answer;
   }
   try{
     await persist();
@@ -402,8 +423,11 @@ $("chatForm").addEventListener("submit",async e=>{
   finally{if(current()){activeChat=null;button.disabled=false;touch();}}
 });
 $("exportBtn").addEventListener("click",async()=>{
-  const stored=getStored();const blob=new Blob([JSON.stringify(stored)],{type:"application/json"});
-  const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="sunday-ia-boveda-cifrada.json";a.click();URL.revokeObjectURL(url);
+  const storage=STORE_KEY, session=vault;
+  try{await saveQueue;}catch{alert("Hay cambios que no pudieron guardarse. No se exportó una copia desactualizada.");return;}
+  if(storage!==STORE_KEY||vault!==session)return;
+  const stored=getStored();if(!stored)return;const blob=new Blob([JSON.stringify(stored)],{type:"application/json"});
+  const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="sunday-ia-boveda-cifrada.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);
 });
 
 if(!window.isSecureContext||!crypto?.subtle){

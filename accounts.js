@@ -20,14 +20,13 @@ function authMessage(code){
 async function authCall(action,body){
   if(!configReady())throw new Error("El administrador aún no ha configurado Firebase. [CONFIG]");
   const etapa={signUp:"REGISTRO",signInWithPassword:"ACCESO",lookup:"VERIFICACION",sendOobCode:"CORREO"}[action]||"AUTH";
-  let response;
+  let response,data;
   try{
-    response=await fetch("https://identitytoolkit.googleapis.com/v1/accounts:"+action+"?key="+encodeURIComponent(accountConfig.apiKey),{
+    ({response,data}=await requestJSON("https://identitytoolkit.googleapis.com/v1/accounts:"+action+"?key="+encodeURIComponent(accountConfig.apiKey),{
       method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body),cache:"no-store"
-    });
+    }));
   }catch{throw new Error("No se pudo contactar a Firebase. ["+etapa+" · RED]");}
-  let data;
-  try{data=await response.json();}catch{throw new Error("Respuesta no válida de Firebase. ["+etapa+" · HTTP "+response.status+"]");}
+  if(!data||typeof data!=="object")throw new Error("Respuesta no válida de Firebase. ["+etapa+" · HTTP "+response.status+"]");
   if(!response.ok){
     const raw=String(data.error?.message||"").split(" : ")[0];
     const reason=data.error?.details?.find(x=>x?.reason==="API_KEY_INVALID"||x?.reason==="API_KEY_SERVICE_BLOCKED"||x?.reason==="API_KEY_HTTP_REFERRER_BLOCKED")?.reason;
@@ -104,10 +103,11 @@ function requireCloudSession(){
 }
 function cloudUrl(session){return "https://firestore.googleapis.com/v1/projects/"+encodeURIComponent(accountConfig.projectId)+"/databases/(default)/documents/sundayAccounts/"+encodeURIComponent(session.uid);}
 async function cloudRead(session,signal){
-  const res=await fetch(cloudUrl(session),{headers:{Authorization:"Bearer "+session.token},cache:"no-store",signal});
+  const {response:res,data}=await requestJSON(cloudUrl(session),{headers:{Authorization:"Bearer "+session.token},cache:"no-store",signal});
   if(res.status===404)return null;
   if(!res.ok)throw new Error("No se pudo acceder a tu copia. Comprueba la sesión y las reglas de Firebase.");
-  return await res.json();
+  if(!data||typeof data!=="object")throw new Error("Respuesta no válida del servicio de copias.");
+  return data;
 }
 function cloudError(text){AC("cloudStatus").textContent=text;AC("accountSetupStatus").textContent=text;}
 function onlyProfileData(data){
@@ -139,7 +139,7 @@ async function uploadCloud(){
     if(previous&&!confirm("Ya tienes una copia en tu cuenta. ¿Reemplazarla con los datos de este dispositivo?"))return;
     if(accountEpoch!==epoch||accountSession!==session||vault!==source)throw new Error("Se canceló la operación al cambiar de sesión.");
     const precondition=previous?"currentDocument.updateTime="+encodeURIComponent(previous.updateTime):"currentDocument.exists=false";
-    const res=await fetch(cloudUrl(session)+"?"+precondition,{method:"PATCH",headers:{Authorization:"Bearer "+session.token,"Content-Type":"application/json"},body:JSON.stringify({fields:{snapshot:{stringValue:value},schema:{integerValue:"1"}}})});
+    const {response:res}=await requestJSON(cloudUrl(session)+"?"+precondition,{method:"PATCH",headers:{Authorization:"Bearer "+session.token,"Content-Type":"application/json"},body:JSON.stringify({fields:{snapshot:{stringValue:value},schema:{integerValue:"1"}}})});
     if(!res.ok)throw new Error("No se guardó la copia. Puede haber cambiado en otro dispositivo o estar bloqueada por las reglas.");
     if(typeof markManualSync==="function"&&accountSession===session&&vault===source&&accountEpoch===epoch)await markManualSync(snapshot);
     cloudError("Copia cifrada guardada en tu cuenta. Las claves API permanecen en este dispositivo.");
@@ -164,7 +164,7 @@ async function restoreCloud(password,initial){
       if(accountEpoch!==epoch||STORE_KEY!==storage||getStored())throw new Error("La sesión cambió.");
       setStored({version:1,salt:record.salt,record:encrypted});cryptoKey=cloudKey;vault=newVault;
     }else{
-      if(activeChat){activeChat.abort();activeChat=null;}
+      if(activeChat){activeChat.abort();activeChat=null;AC("chatForm").querySelector("button[type=submit]").disabled=false;}
       clearSuggestion();clearAction();
       Object.assign(localVault,data);await persist();
     }
