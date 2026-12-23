@@ -6,8 +6,8 @@
   let recognition=null, speaking=false, backupBusy=false;
   const voiceInput=el("voiceInput"), voiceRead=el("voiceRead"), voiceStatus=el("voiceStatus");
   function voiceButtons(){
-    voiceInput.disabled=!vault||!recType;
-    voiceRead.disabled=!vault||!window.speechSynthesis||!(vault.messages.some(m=>m.role==="assistant"));
+    voiceInput.disabled=!vault||!recType||!!window.sundayIsPaused?.();
+    voiceRead.disabled=!vault||!!window.sundayIsPaused?.()||!window.speechSynthesis||!(vault.messages.some(m=>m.role==="assistant"));
     voiceInput.textContent=recognition?"Detener dictado":"Dictar";
     voiceRead.textContent=speaking?"Detener lectura":"Leer";voiceRead.setAttribute("aria-label",speaking?"Detener lectura":"Leer respuesta");
     window.sundayRefreshMascot?.();
@@ -19,7 +19,7 @@
     speaking=false;voiceButtons();
   }
   voiceInput.onclick=()=>{
-    if(!vault||!recType)return;
+    if(!vault||!recType||window.sundayIsPaused?.())return;
     if(recognition){stopVoice();voiceStatus.textContent="Dictado detenido.";return;}
     if(!confirm("El reconocimiento de voz de tu navegador puede enviar audio a su servicio de voz. Sunday solo insertará el texto, no enviará el mensaje ni grabará en segundo plano. ¿Iniciar dictado?"))return;
     const session=vault; const input=el("chatInput");const base=input.value;
@@ -36,7 +36,7 @@
     try{r.start();voiceStatus.textContent="Escuchando…";voiceButtons();touch();}catch{recognition=null;voiceButtons();voiceStatus.textContent="No se pudo iniciar el dictado.";}
   };
   voiceRead.onclick=()=>{
-    if(!vault||!window.speechSynthesis)return;
+    if(!vault||!window.speechSynthesis||window.sundayIsPaused?.())return;
     if(speaking){stopVoice();voiceStatus.textContent="Lectura detenida.";return;}
     const last=[...vault.messages].reverse().find(m=>m.role==="assistant");
     const voice=window.speechSynthesis.getVoices().find(v=>v.localService&&/^es(?:-|$)/i.test(v.lang));
@@ -58,7 +58,7 @@
   el("chatCancel").onclick=()=>{
     if(!vault||!activeChat)return;
     const c=activeChat;activeChat=null;c.abort();el("chatForm").querySelector("button").disabled=false;el("chatCancel").disabled=true;
-    render();el("chatStatus").textContent="Respuesta detenida. El mensaje enviado permanece en tu historial cifrado.";touch();
+    render();window.sundayLog?.("chat","Respuesta detenida","cancelado");el("chatStatus").textContent="Respuesta detenida. El mensaje enviado permanece en tu historial cifrado.";touch();
   };
   function profileValid(data) {
     const profile=onlyProfileData(data);
@@ -68,7 +68,7 @@
     return profile;
   }
   async function restore(first){
-    if(backupBusy||cloudBusy||activeChat)return;
+    if(backupBusy||cloudBusy||activeChat||(!first&&window.sundayIsPaused?.()))return;
     const fileId=first?"backupFirst":"backupFile", passId=first?"backupFirstPass":"backupPass", status=el(first?"backupFirstStatus":"backupStatus"), button=el(first?"backupFirstRestore":"backupRestore");
     const file=el(fileId).files?.[0], password=el(passId).value;
     if(!file||!password){status.textContent="Selecciona la copia e introduce su contraseña maestra.";return;}
@@ -83,13 +83,14 @@
       const record=checkAccountRecord(JSON.parse(await file.text()));
       const importedKey=await deriveKey(password,unb64(record.salt));
       const data=profileValid(await decryptVault(record.record,importedKey));
-      if(!current()||(first&&getStored())||localStorage.getItem(storage)!==oldRaw||activeChat)throw new Error("La sesión cambió; no se restauró nada.");
+      if(!current()||(!first&&window.sundayIsPaused?.())||(first&&getStored())||localStorage.getItem(storage)!==oldRaw||activeChat)throw new Error("La sesión cambió; no se restauró nada.");
       const counts=data.memories.length+" recuerdos, "+data.tasks.length+" tareas y "+data.messages.length+" mensajes.";
       if(!confirm("Copia verificada: "+counts+(first?" Se creará la bóveda en este dispositivo.":" Se sustituirán los datos locales. Conserva una copia del estado actual antes de continuar.")+" Tus claves API no se importarán desde el archivo. ¿Restaurar ahora?")){status.textContent="Restauración cancelada.";return;}
-      const next={...emptyVault(),...data,apiKey:first?"":target.apiKey,openRouterKey:first?"":target.openRouterKey,geminiFreeConfirmed:!first&&target.geminiFreeConfirmed===true};
+      const localExtras=first?{routines:[],activity:[],routineDue:[],automationPaused:false}:{routines:target.routines||[],activity:target.activity||[],routineDue:target.routineDue||[],automationPaused:!!target.automationPaused,localAutoRead:!!target.localAutoRead};
+      const next={...emptyVault(),...data,...localExtras,apiKey:first?"":target.apiKey,openRouterKey:first?"":target.openRouterKey,geminiFreeConfirmed:!first&&target.geminiFreeConfirmed===true};
       const restoredKey=first?importedKey:key;const salt=first?record.salt:getStored().salt;
       const encrypted=await encryptVault(next,restoredKey);
-      if(!current()||localStorage.getItem(storage)!==oldRaw||activeChat)throw new Error("La sesión cambió; no se restauró nada.");
+      if(!current()||(!first&&window.sundayIsPaused?.())||localStorage.getItem(storage)!==oldRaw||activeChat)throw new Error("La sesión cambió; no se restauró nada.");
       // A backup restores to the current local vault; never automatically uploads a restored copy.
       localStorage.setItem(storage+"_auto_sync_v15","off");
       setStored({version:1,salt,record:encrypted});
@@ -104,37 +105,44 @@
   el("backupRestore").onclick=()=>void restore(false);
   // Floating mascot: reflects visible, observable actions, not background surveillance.
   const mascot=el("capsuleToggle"), mascotImg=el("mascotImage"), mascotState=el("capsuleState");
-  const labels={ready:"¡Hola! ¿Qué hacemos?",working:"Estoy trabajando…",listening:"Te escucho…",review:"¿Lo revisamos?",answer:"¡Aquí lo tienes!",error:"Algo salió mal"};
-  const images={ready:"otter-ready.png",working:"otter-working.png",review:"otter-review.png",answer:"otter-reply.png",error:"otter-error.png",listening:"otter-listening.png"};
+  const labels={ready:"¡Hola! ¿Qué hacemos?",working:"Estoy trabajando…",listening:"Te escucho…",review:"¿Lo revisamos?",answer:"¡Aquí lo tienes!",happy:"¡Hecho!",error:"Algo salió mal",paused:"En pausa"};
+  const images={ready:"otter-3d-ready.png",working:"otter-3d-working.png",review:"otter-3d-review.png",answer:"otter-3d-reply.png",happy:"otter-3d-happy.png",error:"otter-3d-error.png",listening:"otter-3d-listening.png",paused:"otter-3d-review.png"};
   let lastState="",lastNotice="",noticeUntil=0,mascotTimer=null;
   function updateMascot(){
     if(!vault)return;
     const panel=document.querySelector(".panel.active")?.id;
     const status=panel==="workbench"?el("workbenchStatus").textContent:panel==="settings"?el("backupStatus").textContent:el("chatStatus").textContent;
     let state="ready";
-    if(recognition)state="listening";
+    if(window.sundayIsPaused?.())state="paused";
+    else if(recognition)state="listening";
     else if(activeChat||!el("webStop").disabled||backupBusy)state="working";
     else if(pendingMemory||pendingAction||!el("deskPlan").classList.contains("hidden"))state="review";
     else if(speaking)state="answer";
     else {
       if(status!==lastNotice){lastNotice=status;noticeUntil=Date.now()+6500;clearTimeout(mascotTimer);mascotTimer=setTimeout(updateMascot,6650);}
       if(Date.now()<noticeUntil){
-        if(/respuesta recibida|fuentes encontradas|copia restaurada|guardado cifrad|copiado al portapapeles/i.test(status))state="answer";
+        if(/respuesta recibida/i.test(status))state="answer";
+        else if(/fuentes encontradas|informe preparado|copia restaurada|guardado cifrad|copiado al portapapeles|archivo guardado|tarea guardada/i.test(status))state="happy";
         else if(/no se pudo|no respondieron|no está disponible|no pude|algo salió mal|límite gratuito/i.test(status))state="error";
       }
     }
+    if(state==="ready"&&vault.routineDue?.length)state="review";
     if(state!==lastState){lastState=state;mascot.dataset.state=state;mascotImg.src=images[state];mascotState.textContent=labels[state];}
   }
-  mascotImg.onerror=()=>{if(!mascotImg.src.endsWith("/otter-ready.png"))mascotImg.src=images.ready;};
+  mascotImg.onerror=()=>{if(!mascotImg.src.endsWith("/otter-3d-ready.png"))mascotImg.src=images.ready;};
   const reducedMotion=window.matchMedia("(prefers-reduced-motion: reduce)");
-  setInterval(()=>{if(vault&&lastState==="ready"&&!reducedMotion.matches&&!document.hidden){mascotImg.src="otter-blink.png";setTimeout(()=>{if(vault&&lastState==="ready")mascotImg.src=images.ready;},165);}},4800);
+  setInterval(()=>{if(vault&&lastState==="ready"&&!reducedMotion.matches&&!document.hidden){mascotImg.src="otter-3d-blink.png";setTimeout(()=>{if(vault&&lastState==="ready")mascotImg.src=images.ready;},165);}},4800);
   window.sundayRefreshMascot=updateMascot;
   el("mascotClose").onclick=()=>{closeCapsule();mascot.focus();};
   el("mascotLock").onclick=lock;
+  el("mascotEmergency").onclick=()=>window.sundayEmergencyStop?.();
   document.addEventListener("keydown",e=>{if(e.key==="Escape"&&mascot.getAttribute("aria-expanded")==="true"){closeCapsule();mascot.focus();}});
   document.addEventListener("pointerdown",e=>{if(mascot.getAttribute("aria-expanded")==="true"&&!e.target.closest(".mascot-dock"))closeCapsule();});
   document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>updateMascot()));
   updateMascot();
+  window.sundayAutoRead=()=>{if(vault?.localAutoRead&&!document.hidden&&!window.sundayIsPaused?.()&&!speaking)voiceRead.click();};
+  window.sundayVoiceRefresh=voiceButtons;window.sundayStopVoice=stopVoice;
+  document.addEventListener("visibilitychange",()=>{if(document.hidden)stopVoice();});
   window.sundayReleaseLock=()=>{
     stopVoice();clearTimeout(mascotTimer);lastState="";lastNotice="";noticeUntil=0;voiceStatus.textContent="Micrófono y lectura detenidos.";el("chatCancel").disabled=true;
     for(const id of ["backupFirst","backupFirstPass","backupFile","backupPass"])el(id).value="";

@@ -2,23 +2,23 @@
 <html lang="es">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src https://generativelanguage.googleapis.com https://openrouter.ai https://identitytoolkit.googleapis.com https://firestore.googleapis.com https://es.wikipedia.org https://en.wikipedia.org https://api.crossref.org https://www.ebi.ac.uk; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src https://generativelanguage.googleapis.com https://openrouter.ai https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://es.wikipedia.org https://en.wikipedia.org https://api.crossref.org https://www.ebi.ac.uk; worker-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#10111e">
   <title>Sunday IA</title>
-  <link rel="icon" type="image/png" href="sunday-icon-192.png">
+  <link rel="icon" type="image/svg+xml" href="otter-logo.svg"><link rel="icon" type="image/png" href="sunday-icon-192.png">
   <link rel="apple-touch-icon" href="sunday-icon-192.png">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="styles.css?v=16.0">
+  <link rel="stylesheet" href="styles.css?v=17.0">
 </head>
 <body>
   <header class="topbar">
-    <img class="brand-mark" src="sunday-icon-192.png" alt="Logo Sunday IA" width="44" height="44">
-    <div class="brand-name"><strong>Sunday<span> IA</span></strong><small>Asistente personal</small></div>
+    <img class="brand-mark" src="otter-logo.svg" alt="Logo Sunday IA" width="44" height="44">
+    <div class="brand-name"><strong>Sunday<span> IA</span></strong><small>Tu copiloto privado</small></div>
     <button id="accountEntry" class="small-button" type="button">Cuenta</button><button id="lockBtn" class="small-button hidden" type="button">Bloquear</button>
   </header>
 
-  <main>
+  <main tabindex="0" aria-label="Contenido principal desplazable">
     <p id="syncNotice" class="hint hidden" role="status"></p>
     <section id="accountScreen" class="auth-card hidden">
       <p class="eyebrow">SUNDAY IA · CUENTAS</p>
@@ -51,7 +51,7 @@
         <input id="confirmPassword" type="password" minlength="10" autocomplete="new-password" required>
         <button class="primary" type="submit">Crear bóveda</button>
       </form>
-      <p class="hint">Si olvidas esta contraseña, no podremos recuperar los datos cifrados. Guárdala en un lugar seguro.</p>
+      <p class="hint">Si olvidas esta contraseña no podremos recuperar los datos. Sunday permanece desbloqueada mientras el navegador conserve la sesión; usa Bloquear en equipos compartidos.</p>
     <details class="item"><summary>Restaurar desde archivo cifrado</summary><p>Selecciona una copia de Sunday y su contraseña maestra. No se subirá a internet.</p><label for="backupFirst">Copia JSON cifrada</label><input type="file" id="backupFirst" accept=".json,application/json"><label for="backupFirstPass">Contraseña de la copia</label><input type="password" id="backupFirstPass" autocomplete="current-password"><button id="backupFirstRestore" type="button" class="secondary">Verificar y restaurar</button><p id="backupFirstStatus" class="hint" role="status"></p></details>
     <div id="accountSetupOptions" class="hidden">
       <hr><h2>Restaurar datos de tu cuenta</h2>
@@ -79,7 +79,7 @@
       <div class="mascot-dock">
         <button id="capsuleToggle" type="button" class="mascot-button" aria-label="Sunday, abrir accesos rápidos" aria-expanded="false" aria-controls="capsulePanel" data-state="ready">
           <span class="mascot-speech"><strong>Sunday</strong><small id="capsuleState" role="status">¡Hola!</small></span>
-          <span class="mascot-art"><img id="mascotImage" src="otter-ready.png" alt="" width="96" height="96"></span>
+          <span class="mascot-art"><img id="mascotImage" src="otter-3d-ready.png" alt="" width="96" height="96"></span>
         </button>
         <section id="capsulePanel" class="mascot-panel hidden" aria-label="Accesos rápidos de Sunday">
           <div class="mascot-menu-title"><div><strong>¿En qué te ayudo?</strong><small>Elige una acción</small></div><button id="mascotClose" type="button" class="small-button" aria-label="Cerrar accesos rápidos">×</button></div>
@@ -89,28 +89,29 @@
             <button type="button" data-capsule-tab="tasks">✓ Tareas</button>
             <button type="button" data-capsule-tab="workbench">🔎 Investigar</button>
             <button type="button" data-capsule-tab="settings">⚙ Ajustes</button>
-            <button type="button" id="mascotLock">🔒 Bloquear</button>
+            <button type="button" id="mascotLock">🔒 Bloquear</button><button type="button" id="mascotEmergency" class="danger">⏸ Pausar Sunday</button>
           </div>
           <p class="hint">Solo actúo dentro de Sunday. No observo otras aplicaciones ni tu pantalla. Puedes cerrar este menú en cualquier momento.</p>
         </section>
       </div>
       <section class="hero">
-        <div class="hero-text"><p class="eyebrow"><span class="online-dot"></span> TU ESPACIO PRIVADO</p>
+        <div class="hero-text"><p class="eyebrow"><span class="online-dot"></span> TU NUTRIA ASISTENTE</p>
         <h1>Hola, soy <span>Sunday.</span></h1>
-        <p>¿En qué te ayudo hoy? Tócame abajo para abrir los accesos rápidos.</p></div>
-        <img class="hero-mark" src="otter-ready.png" alt="" width="104" height="104">
+        <p>Conversa, investiga y organiza tu día. Tú decides qué acciones se ejecutan.</p></div>
+        <img class="hero-mark" src="otter-3d-ready.png" alt="" width="104" height="104">
       </section>
-      <nav class="tabs" aria-label="Secciones">
-        <button class="tab active" data-tab="chat"><span aria-hidden="true">◈</span>Asistente</button>
+      <nav class="tabs" aria-label="Secciones principales">
+        <button class="tab active" data-tab="chat" aria-current="page"><span aria-hidden="true">◈</span>Inicio</button>
+        <button class="tab" data-tab="workbench"><span aria-hidden="true">⌕</span>Acciones</button>
+        <button class="tab" data-tab="tasks"><span aria-hidden="true">✓</span>Agenda</button>
         <button class="tab" data-tab="memory"><span aria-hidden="true">◉</span>Memoria</button>
-        <button class="tab" data-tab="tasks"><span aria-hidden="true">✓</span>Tareas</button>
-        <button class="tab" data-tab="workbench"><span aria-hidden="true">⌕</span>Investigar</button>
         <button class="tab" data-tab="settings"><span aria-hidden="true">⚙</span>Ajustes</button>
+        <p class="nav-note">Modo gratuito · Datos cifrados</p>
       </nav>
-
+      <section id="pauseBanner" class="pause-banner hidden" role="status"><strong>Sunday está en pausa.</strong><span>Las rutinas y acciones nuevas están detenidas.</span><button type="button" id="resumeSunday" class="primary">Reanudar</button></section>
       <section id="chat" class="panel active">
-        <div class="panel-heading"><div><h2>Conversación</h2><p>Modo local + proveedores de IA opcionales</p></div><span class="secure-label">Cifrado local</span></div>
-        <div id="chatLog" class="chat-log" aria-live="polite"></div>
+        <div class="panel-heading"><div><h2>Conversación</h2><p>Escribe o dicta; puedes probar los comandos sin configurar una IA.</p></div><span class="secure-label">Cifrado local</span></div>
+        <div id="chatLog" class="chat-log" tabindex="0" role="log" aria-label="Historial de conversación" aria-live="polite"></div>
         <div class="quick-prompts" aria-label="Sugerencias de acciones">
           <button type="button" data-prompt="/recordar ">Recordar</button>
           <button type="button" data-prompt="/investigar ">Investigar</button>
@@ -120,10 +121,10 @@
           <button type="button" data-prompt="/correo ">Correo</button>
         </div>
         <form id="chatForm" class="composer">
-          <input id="chatInput" maxlength="4000" placeholder="Escríbele a Sunday..." autocomplete="off" required>
+          <textarea id="chatInput" rows="1" maxlength="4000" aria-label="Mensaje" placeholder="Escríbele a Sunday..." autocomplete="off" required></textarea>
           <button type="submit" aria-label="Enviar">➤</button>
         </form>
-        <div class="bench-actions voice-controls"><button id="chatCancel" type="button" class="secondary" aria-label="Detener respuesta" disabled>Detener</button><button id="voiceInput" type="button" class="secondary" disabled>Dictar</button><button id="voiceRead" type="button" class="secondary" aria-label="Leer respuesta" disabled>Leer</button></div><p id="voiceStatus" class="hint" role="status">La voz requiere un navegador compatible.</p>
+        <div class="bench-actions voice-controls"><button id="chatCancel" type="button" class="secondary" aria-label="Detener respuesta" disabled>Detener</button><button id="voiceInput" type="button" class="secondary" disabled>Dictar</button><button id="voiceRead" type="button" class="secondary" aria-label="Leer respuesta" disabled>Leer</button></div><p id="voiceStatus" class="hint" role="status">Enter envía · Shift+Enter añade una línea · La voz depende del navegador.</p>
         <article id="memorySuggestion" class="item hidden" aria-live="polite">
           <h3>¿Quieres que recuerde esto?</h3>
           <p id="suggestedMemoryCategory" class="meta"></p>
@@ -173,7 +174,9 @@
       </section>
 
       <section id="tasks" class="panel">
-        <div class="panel-heading"><div><h2>Centro de tareas</h2><p>Organiza tus pendientes. Registrar una tarea no la ejecuta ni crea una alarma.</p></div></div>
+        <div class="panel-heading"><div><p class="eyebrow">TU TIEMPO</p><h2>Agenda y rutinas</h2><p>Tareas pendientes y recordatorios periódicos, siempre bajo tu supervisión.</p></div></div>
+        <div class="segmented" aria-label="Vistas de agenda"><button class="selected" type="button" data-agenda-view="pending" aria-pressed="true">Pendientes</button><button type="button" data-agenda-view="routines" aria-pressed="false">Rutinas</button></div>
+        <div id="agendaPending">
         <form id="taskForm" class="stack">
           <label for="taskText">¿Qué necesitas hacer?</label>
           <input id="taskText" maxlength="300" placeholder="Ej.: Preparar una respuesta para un correo" required>
@@ -186,10 +189,26 @@
           <button class="primary" type="submit">Añadir tarea</button>
         </form>
         <div id="taskList" class="item-list"></div>
+        </div>
+        <div id="agendaRoutines" class="hidden">
+          <div class="callout">Sunday revisa las rutinas mientras la web está visible y desbloqueada, y al volver a entrar. No realiza tareas ni alarmas cuando la web está cerrada. Cada acción externa es una propuesta que tú revisas.</div>
+          <form id="routineForm" class="stack">
+            <label for="routineTitle">Nombre de rutina</label><input id="routineTitle" maxlength="100" required placeholder="Revisión de seguridad">
+            <label for="routineType">Preparar al vencer</label><select id="routineType"><option value="reminder">Recordatorio local</option><option value="research">Investigar fuentes públicas</option><option value="whatsapp">Borrador de WhatsApp</option><option value="email">Borrador de correo</option></select>
+            <label for="routineText">Contenido o consulta</label><textarea id="routineText" rows="3" maxlength="500" required placeholder="Qué necesitas recordar o preparar"></textarea>
+            <div class="form-grid"><div><label for="routineTime">Hora local</label><input id="routineTime" type="time" required value="08:00"></div><div><label for="routineFrequency">Repetir</label><select id="routineFrequency"><option value="daily">Cada día</option><option value="weekly">Cada semana</option></select></div></div>
+            <button type="submit" class="primary">Revisar y guardar rutina</button>
+          </form>
+          <p id="routineStatus" role="status" class="hint"></p>
+          <h3>Por revisar</h3><div id="routineDue" class="item-list"></div>
+          <h3>Programadas</h3><div id="routineList" class="item-list"></div>
+        </div>
       </section>
 
       <section id="workbench" class="panel">
-        <div class="panel-heading"><div><h2>Investigar y trabajar</h2><p>Encuentra fuentes y guarda tus notas con aprobación.</p></div></div>
+        <div class="panel-heading"><div><p class="eyebrow">TRABAJA CONMIGO</p><h2>Acciones supervisadas</h2><p>Investigación con fuentes, archivos locales e historial de lo que haces.</p></div></div>
+        <div class="segmented" aria-label="Vistas de acciones"><button type="button" class="selected" data-work-view="research" aria-pressed="true">Investigar</button><button type="button" data-work-view="files" aria-pressed="false">Archivos</button><button type="button" data-work-view="history" aria-pressed="false">Historial</button></div>
+        <div id="workResearch">
         <form id="webSearch" class="stack">
           <label for="webQuery">¿Qué quieres investigar?</label>
           <input id="webQuery" maxlength="180" required placeholder="Ej.: controles de ruido en el trabajo">
@@ -201,10 +220,12 @@
         <p id="workbenchStatus" class="hint" role="status"></p>
         <div id="webResults" class="item-list"></div>
         <a id="webMore" class="source-link hidden" href="https://www.google.com/" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Abrir búsqueda general en Google ↗</a>
-        <button id="webMakeDraft" class="secondary" type="button" disabled>Preparar nota con estas fuentes</button>
-        <hr>
-        <h3>Escritorio supervisado</h3>
-        <p class="hint">Abre un TXT o Markdown que tú selecciones y revisa qué se guardará. El navegador no puede controlar otras aplicaciones por sí solo.</p><div class="item"><h4>Complemento de escritorio para Windows (opcional)</h4><p>Abre calculadora, editor y navegador. Permite mover archivos o carpetas elegidos dentro de tu perfil de Windows, en el mismo disco, solo tras revisar y aprobar la operación. No borra ni sobrescribe archivos. Funciona de forma local y sin servidor.</p><a class="source-link" href="sunday_escritorio.py" download="sunday_escritorio.py">Descargar complemento Python gratuito ↗</a><p class="hint">Necesita Python 3 con Tkinter. En Windows, ejecuta el archivo con Python; no necesita clave API. No se conecta al chat. Esta interfaz no puede manejar otras aplicaciones automáticamente.</p></div>
+        <div class="bench-actions"><button id="webCollect" class="primary" type="button" disabled>Leer extractos de las fuentes</button><button id="webMakeDraft" class="secondary" type="button" disabled>Preparar informe local</button><button id="webAskAI" class="secondary" type="button" disabled>Preparar síntesis para la IA</button></div>
+        <section id="webEvidence" class="item hidden"><h3>Informe de fuentes</h3><p class="hint">Extractos y referencias, no una conclusión verificada. Revisa las fuentes originales.</p><div id="webEvidenceList" class="item-list"></div></section>
+        </div>
+        <div id="workFiles" class="hidden">
+        <h3>Archivos y escritorio</h3>
+        <p class="hint">Abre un TXT o Markdown que tú selecciones y revisa qué se guardará. El navegador no puede controlar otras aplicaciones por sí solo.</p><div class="item"><h4>Complemento de escritorio para Windows y Linux (opcional)</h4><p>Abre aplicaciones permitidas, navega a una búsqueda Google, copia archivos, mueve o renombra archivos/carpetas dentro del perfil y aparta elementos de forma reversible. Cada acción muestra las rutas y pide confirmación. Incluye historial privado y pausa. No tiene servidor de red ni controla pantalla o ratón.</p><a class="source-link" href="sunday_escritorio.py" download="sunday_escritorio.py">Descargar complemento Python gratuito ↗</a><p class="hint">Necesita Python 3 con Tkinter. En Windows abre el archivo con Python; en Linux ejecuta python3 sunday_escritorio.py. El complemento sigue siendo independiente de la IA web y no necesita clave API. Su funcionamiento depende de tu sistema.</p></div>
         <div class="stack">
           <label for="deskRead">Abrir texto local</label>
           <input id="deskRead" type="file" accept=".txt,.md,text/plain,text/markdown">
@@ -223,9 +244,13 @@
           <button id="deskCancel" class="secondary" type="button">Cancelar</button>
         </section>
         <p id="deskStatus" class="hint" role="status"></p>
+        <hr><h3>Explorar carpeta elegida</h3><p class="hint">Solo enumera nombres y tipos del primer nivel. No lee el contenido, no sube archivos ni modifica la carpeta.</p><button type="button" id="folderInspect" class="secondary">Elegir carpeta</button><p id="folderStatus" role="status" class="hint"></p><div id="folderList" class="item-list"></div>
+        </div>
+        <div id="workHistory" class="hidden"><h3>Historial de actividad</h3><p class="hint">Registra resultados confirmados de Sunday en esta bóveda, sin claves ni contenido de tus mensajes. No es un historial de acciones fuera de Sunday.</p><button type="button" id="emergencyStop" class="danger-button">⏸ Pausar todo</button><button type="button" id="activityClear" class="text-button danger">Borrar historial local</button><div id="activityList" class="item-list"></div></div>
       </section>
       <section id="settings" class="panel">
-        <div class="panel-heading"><div><h2>Configuración privada</h2><p>Sunday IA V16.0 · La clave API se cifra antes de guardarse en el teléfono.</p></div></div>
+        <div class="panel-heading"><div><p class="eyebrow">TU CONTROL</p><h2>Ajustes</h2><p>Sunday IA V17.0 · Configuración por dispositivo, sin compras.</p></div></div>
+        <details class="settings-group" open><summary>Proveedores de IA y acceso gratuito</summary><p class="hint">No necesitas ninguna clave para usar memoria, acciones locales y buscadores públicos.</p>
         <form id="apiForm" class="stack">
           <label for="apiKey">Clave API de Google AI Studio (Gemini)</label>
           <input id="apiKey" type="password" autocomplete="off" placeholder="Pega aquí tu clave API">
@@ -243,13 +268,14 @@
         <p id="openRouterStatus" class="hint">OpenRouter todavía no está configurado.</p>
         <button id="removeOpenRouter" class="text-button danger" type="button">Eliminar clave de OpenRouter</button>
         <p class="hint">Sunday IA utiliza exclusivamente el enrutador openrouter/free. No se seleccionan modelos de pago. OpenRouter limita el uso gratuito y su disponibilidad puede variar.</p>
-        <hr>
+        </details><details class="settings-group" open><summary>Privacidad, voz y acciones</summary>
         <label><input type="checkbox" id="memorySuggestionsEnabled" checked> Sugerir recuerdos de mis conversaciones</label>
         <p class="hint">Sunday propone recuerdos en la misma respuesta. Solo se añaden a Memoria si los apruebas. Tus mensajes siguen guardándose en el historial cifrado.</p>
         <hr>
         <label><input type="checkbox" id="actionsEnabled" checked> Permitir propuestas de acciones</label>
         <p class="hint">Sunday no puede enviar mensajes, controlar otras aplicaciones ni ejecutar código por sí sola. Las acciones externas requieren revisión y confirmación.</p>
-        <hr>
+        <label><input type="checkbox" id="localAutoRead"> Leer respuestas automáticamente con voz española local</label><p class="hint">Si tu navegador no tiene una voz local, no se enviará texto a un servicio de voz.</p>
+        </details><details class="settings-group" open><summary>Cuenta, sincronización y copias</summary>
         <div class="item">
           <h3>Tu cuenta</h3>
           <p id="accountBadge">Uso local</p><p id="accountEmailLabel" class="hint">Sin cuenta conectada</p>
@@ -271,21 +297,28 @@
         </div><hr>
         <button id="exportBtn" class="secondary" type="button">Exportar copia cifrada</button>
         <details class="item"><summary>Restaurar copia cifrada desde archivo</summary><p>Exporta primero una copia del estado actual. La restauración reemplaza tus recuerdos, tareas y conversaciones locales con los de tu archivo. Tus claves actuales se conservarán en este dispositivo. No se subirá el archivo a la nube.</p><label for="backupFile">Copia JSON cifrada</label><input type="file" id="backupFile" accept=".json,application/json"><label for="backupPass">Contraseña de la copia</label><input type="password" id="backupPass" autocomplete="current-password"><button id="backupRestore" type="button" class="secondary">Verificar y revisar restauración</button><p id="backupStatus" class="hint" role="status"></p></details>
-        <button id="lockNowBtn" class="secondary" type="button">Bloquear bóveda ahora</button>
-        <p class="hint">La copia exportada está cifrada, pero contiene tus datos privados. Guárdala con cuidado.</p>
+        <p class="hint">La bóveda no se bloquea por inactividad ni al cambiar de pestaña. Cerrar el navegador elimina las claves en memoria; una recarga puede pedir la contraseña si el navegador termina la sesión temporal. Bloquea manualmente si compartes el equipo.</p><button id="lockNowBtn" class="secondary" type="button">Bloquear bóveda ahora</button>
+        <p class="hint">La copia exportada está cifrada, pero contiene tus datos privados. Guárdala con cuidado.</p></details>
       </section>
 
+      <aside id="dashboardContext" class="dashboard-context" aria-label="Resumen de Sunday">
+        <section class="context-card"><p class="eyebrow">ESTADO</p><h3 id="contextStatus">Lista para ayudarte</h3><p id="contextMode">Modo local · Sin gastos</p><p class="context-privacy">🔒 Bóveda abierta en esta sesión</p><button type="button" id="contextPause" class="danger-button">Pausar acciones</button></section>
+        <section class="context-card"><p class="eyebrow">AGENDA</p><h3><span id="contextDue">0</span> por revisar</h3><p id="contextTasks">Sin tareas guardadas</p><button type="button" id="contextAgenda" class="secondary">Abrir agenda</button></section>
+        <section class="context-card"><p class="eyebrow">ACTIVIDAD DE HOY</p><div id="contextHistory" class="context-history"></div><button type="button" id="contextActivity" class="secondary">Ver historial</button></section>
+      </aside>
       <section class="privacy-note">
         <span>🔐</span><div><strong>Privacidad primero</strong><p>Recuerdos, tareas, conversaciones y clave API se guardan cifrados en este navegador. Al conversar, el mensaje y el contexto se envían al proveedor que responda: Google Gemini o OpenRouter. Usa OpenRouter solo con modelos gratuitos.</p></div>
       </section>
     </div>
   </main>
-  <footer>SUNDAY IA · V16.0 · BÓVEDA · MODO GRATUITO</footer>
-  <script src="firebase-config.js?v=16.0"></script>
-  <script src="app.js?v=16.0"></script>
-  <script src="accounts.js?v=16.0"></script>
-  <script src="sync.js?v=16.0"></script>
-  <script src="workbench.js?v=16.0"></script>
-  <script src="release.js?v=16.0"></script>
+  <footer>SUNDAY IA · V17.0 · BÓVEDA · MODO GRATUITO</footer>
+  <script src="firebase-config.js?v=17.0"></script>
+  <script src="app.js?v=17.0"></script>
+  <script src="accounts.js?v=17.0"></script>
+  <script src="sync.js?v=17.0"></script>
+  <script src="workbench.js?v=17.0"></script>
+  <script src="release.js?v=17.0"></script>
+  <script src="automation.js?v=17.0"></script>
+  <script src="session.js?v=17.0"></script>
 </body>
 </html>

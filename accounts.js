@@ -2,7 +2,7 @@
 const PUBLIC_SITE="https://domingoperez1812-collab.github.io/sunday-ia/";
 const LOCAL_VAULT_KEY="sunday_vault_v1";
 const accountConfig=window.SUNDAY_FIREBASE||{};
-let accountSession=null, accountBusy=false, accountEpoch=0, cloudBusy=false;
+let accountSession=null, accountBusy=false, accountEpoch=0, cloudBusy=false,cloudManualAbort=null;
 const AC=$;
 function configReady(){return /^AIza[\w-]{20,}$/.test(accountConfig.apiKey||"")&&/^[a-z0-9-]{6,30}$/.test(accountConfig.projectId||"");}
 function accountIdentity(){return accountSession?accountSession.uid:"";}
@@ -50,9 +50,10 @@ async function switchVault(session){
   await saveQueue.catch(()=>{});
   if(epoch!==accountEpoch)return;
   if(typeof selectedBackup!=="undefined")selectedBackup=null;
+  if(!session)window.sundaySessionForgetAccount?.();
   accountSession=session;
   STORE_KEY=session?LOCAL_VAULT_KEY+"_account_"+session.uid:LOCAL_VAULT_KEY;
-  updateAccountUI();show(getStored()?"unlockScreen":"setupScreen");
+  updateAccountUI();window.sundaySessionIdentity?.();show(getStored()?"unlockScreen":"setupScreen");
 }
 AC("accountEntry").addEventListener("click",async()=>{
   if(accountBusy||cloudBusy)return;
@@ -88,7 +89,7 @@ async function performAuth(kind){
     }
     if(!/^[A-Za-z0-9_-]{1,128}$/.test(data.localId))throw new Error("Identidad no válida.");
     AC("accountPassword").value="";
-    await switchVault({uid:data.localId,email:user.email||email,token:data.idToken,expires:Date.now()+Number(data.expiresIn||3600)*1000});
+    await switchVault({uid:data.localId,email:user.email||email,token:data.idToken,refreshToken:typeof data.refreshToken==="string"?data.refreshToken:"",expires:Date.now()+Number(data.expiresIn||3600)*1000});
   }catch(error){accountStatus(error.message||"No se pudo conectar.");}
   finally{AC("accountPassword").value="";setAuthBusy(false);}
 }
@@ -97,9 +98,17 @@ AC("accountRegister").addEventListener("click",()=>performAuth("register"));
 AC("accountVerify").addEventListener("click",()=>performAuth("verify"));
 AC("accountReset").addEventListener("click",()=>performAuth("reset"));
 
-function requireCloudSession(){
-  if(!accountSession||Date.now()>=accountSession.expires-10000)throw new Error("Tu sesión venció. Abre Cuenta e inicia sesión nuevamente.");
-  return accountSession;
+async function requireCloudSession(signal){
+  const session=accountSession,epoch=accountEpoch;
+  if(!session)throw new Error("Abre Cuenta e inicia sesión.");
+  if(Date.now()<session.expires-60000)return session;
+  if(!session.refreshToken)throw new Error("Tu sesión venció. Abre Cuenta e inicia sesión nuevamente.");
+  const {response,data}=await requestJSON("https://securetoken.googleapis.com/v1/token?key="+encodeURIComponent(accountConfig.apiKey),{
+    method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams({grant_type:"refresh_token",refresh_token:session.refreshToken}),cache:"no-store",signal
+  });
+  if(accountSession!==session||accountEpoch!==epoch||signal?.aborted)throw new Error("La sesión cambió.");
+  if(!response.ok||data?.user_id!==session.uid||typeof data.id_token!=="string"||typeof data.refresh_token!=="string"||!Number.isFinite(Number(data.expires_in)))throw new Error("Tu sesión venció. Abre Cuenta e inicia sesión nuevamente.");
+  session.token=data.id_token;session.refreshToken=data.refresh_token;session.expires=Date.now()+Number(data.expires_in)*1000;window.sundaySessionIdentity?.();return session;
 }
 function cloudUrl(session){return "https://firestore.googleapis.com/v1/projects/"+encodeURIComponent(accountConfig.projectId)+"/databases/(default)/documents/sundayAccounts/"+encodeURIComponent(session.uid);}
 async function cloudRead(session,signal){
@@ -125,43 +134,45 @@ function sourceRecord(doc){
   return checkAccountRecord(JSON.parse(value));
 }
 async function uploadCloud(){
+  if(window.sundayIsPaused?.()){cloudError("Sunday está en pausa.");return;}
   if(cloudBusy){cloudError("Hay otra operación de copia en curso. Intenta de nuevo en unos segundos.");return;}
   if(!vault)return;
-  cloudBusy=true;
+  cloudBusy=true;const controller=new AbortController();cloudManualAbort=controller;
   try{
-    const session=requireCloudSession(),source=vault,key=cryptoKey,stored=getStored(),epoch=accountEpoch;
+    const session=await requireCloudSession(controller.signal),source=vault,key=cryptoKey,stored=getStored(),epoch=accountEpoch;
     if(!confirm("Enviar una copia CIFRADA de tus recuerdos, tareas y conversaciones a Firebase. No se incluirán tus claves API como configuración. Revisa que no hayas escrito secretos en tus mensajes. ¿Continuar?"))return;
     const snapshot=JSON.parse(JSON.stringify(onlyProfileData(source)));
     const encrypted=await encryptVault(snapshot,key);
     const value=JSON.stringify({version:1,salt:stored.salt,record:encrypted});
     if(value.length>850000)throw new Error("La copia es demasiado grande. Exporta una copia local.");
-    const previous=await cloudRead(session);
+    const previous=await cloudRead(session,controller.signal);
     if(previous&&!confirm("Ya tienes una copia en tu cuenta. ¿Reemplazarla con los datos de este dispositivo?"))return;
-    if(accountEpoch!==epoch||accountSession!==session||vault!==source)throw new Error("Se canceló la operación al cambiar de sesión.");
+    if(controller.signal.aborted||window.sundayIsPaused?.()||accountEpoch!==epoch||accountSession!==session||vault!==source)throw new Error("Se canceló la operación al cambiar de sesión.");
     const precondition=previous?"currentDocument.updateTime="+encodeURIComponent(previous.updateTime):"currentDocument.exists=false";
-    const {response:res}=await requestJSON(cloudUrl(session)+"?"+precondition,{method:"PATCH",headers:{Authorization:"Bearer "+session.token,"Content-Type":"application/json"},body:JSON.stringify({fields:{snapshot:{stringValue:value},schema:{integerValue:"1"}}})});
+    const {response:res}=await requestJSON(cloudUrl(session)+"?"+precondition,{method:"PATCH",signal:controller.signal,headers:{Authorization:"Bearer "+session.token,"Content-Type":"application/json"},body:JSON.stringify({fields:{snapshot:{stringValue:value},schema:{integerValue:"1"}}})});
     if(!res.ok)throw new Error("No se guardó la copia. Puede haber cambiado en otro dispositivo o estar bloqueada por las reglas.");
     if(typeof markManualSync==="function"&&accountSession===session&&vault===source&&accountEpoch===epoch)await markManualSync(snapshot);
     cloudError("Copia cifrada guardada en tu cuenta. Las claves API permanecen en este dispositivo.");
-  }catch(e){cloudError(e.message);}finally{cloudBusy=false;}
+  }catch(e){cloudError(e.message);}finally{if(cloudManualAbort===controller)cloudManualAbort=null;cloudBusy=false;}
 }
 async function restoreCloud(password,initial){
+  if(window.sundayIsPaused?.())return;
   if(cloudBusy)return;
-  cloudBusy=true;
+  cloudBusy=true;const controller=new AbortController();cloudManualAbort=controller;
   try{
-    const session=requireCloudSession(),epoch=accountEpoch,localVault=vault,key=cryptoKey,storage=STORE_KEY;
+    const session=await requireCloudSession(controller.signal),epoch=accountEpoch,localVault=vault,key=cryptoKey,storage=STORE_KEY;
     if(!initial&&!localVault)throw new Error("Desbloquea primero tu bóveda.");
     if(initial&&getStored())throw new Error("Ya existe una bóveda en este dispositivo.");
     if(!password)throw new Error("Introduce la contraseña maestra de la copia.");
     if(!initial&&!confirm("Se reemplazarán recuerdos, tareas y conversaciones de este dispositivo. Tus claves API locales se conservarán. ¿Continuar?"))return;
-    const record=sourceRecord(await cloudRead(session));
+    const record=sourceRecord(await cloudRead(session,controller.signal));
     const cloudKey=await deriveKey(password,unb64(record.salt));
     const data=onlyProfileData(await decryptVault(record.record,cloudKey));
-    if(accountEpoch!==epoch||accountSession!==session||STORE_KEY!==storage||(!initial&&(vault!==localVault||cryptoKey!==key))||(initial&&getStored()))throw new Error("La sesión cambió; operación cancelada.");
+    if(controller.signal.aborted||window.sundayIsPaused?.()||accountEpoch!==epoch||accountSession!==session||STORE_KEY!==storage||(!initial&&(vault!==localVault||cryptoKey!==key))||(initial&&getStored()))throw new Error("La sesión cambió; operación cancelada.");
     if(initial){
       const newVault={...data,apiKey:"",openRouterKey:""};
       const encrypted=await encryptVault(newVault,cloudKey);
-      if(accountEpoch!==epoch||STORE_KEY!==storage||getStored())throw new Error("La sesión cambió.");
+      if(controller.signal.aborted||window.sundayIsPaused?.()||accountEpoch!==epoch||STORE_KEY!==storage||getStored())throw new Error("La sesión cambió.");
       setStored({version:1,salt:record.salt,record:encrypted});cryptoKey=cloudKey;vault=newVault;
     }else{
       if(activeChat){activeChat.abort();activeChat=null;AC("chatForm").querySelector("button[type=submit]").disabled=false;AC("chatCancel").disabled=true;}
@@ -171,7 +182,7 @@ async function restoreCloud(password,initial){
     if(accountEpoch===epoch&&vault){if(typeof markManualSync==="function")await markManualSync(data);if(accountEpoch===epoch&&vault){show("appShell");render();touch();}}
     cloudError("Copia restaurada. Configura tus claves API locales si es un dispositivo nuevo.");
   }catch(e){cloudError(e.name==="OperationError"?"Contraseña maestra incorrecta o copia dañada.":e.message);}
-  finally{cloudBusy=false;}
+  finally{if(cloudManualAbort===controller)cloudManualAbort=null;cloudBusy=false;}
 }
 AC("cloudUpload").addEventListener("click",uploadCloud);
 AC("cloudRestore").addEventListener("click",async()=>{const p=AC("cloudPassword").value;AC("cloudPassword").value="";await restoreCloud(p,false);});
@@ -197,3 +208,5 @@ AC("shareSunday").addEventListener("click",async()=>{
   }catch{alert("Enlace para compartir: "+PUBLIC_SITE);}
 });
 updateAccountUI();
+
+window.sundayPauseCloud=()=>{if(cloudManualAbort)cloudManualAbort.abort();};

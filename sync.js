@@ -31,7 +31,7 @@ function resetSyncNotice(){
 function syncPreferenceKey(){return STORE_KEY+"_auto_sync_v15";}
 function syncEnabled(){try{return localStorage.getItem(syncPreferenceKey())==="on";}catch{return false;}}
 function scheduleSync(){
-  if(syncTimer!==null||!vault||!accountSession||!syncEnabled()||syncBlocked||document.hidden)return;
+  if(window.sundayIsPaused?.()||syncTimer!==null||!vault||!accountSession||!syncEnabled()||syncBlocked||document.hidden)return;
   syncTimer=setTimeout(()=>{syncTimer=null;runAutoSync();},Math.max(5000,(syncPending?SYNC_CHANGE_PERIOD:SYNC_PERIOD)-(Date.now()-syncLastAttempt)));
 }
 function noteLocalSyncChange(){
@@ -49,7 +49,7 @@ function updateAutoSyncUI(){
   scheduleSync();
 }
 function syncAvailable(){
-  return !!(vault&&cryptoKey&&accountSession&&syncEnabled()&&!document.hidden&&!activeChat&&!pendingAction&&!pendingMemory&&!(typeof planOperation!=="undefined"&&planOperation));
+  return !!(!window.sundayIsPaused?.()&&vault&&cryptoKey&&accountSession&&syncEnabled()&&!document.hidden&&!activeChat&&!pendingAction&&!pendingMemory&&!(typeof planOperation!=="undefined"&&planOperation));
 }
 function reserveSyncRead(session){
   const id="sunday_sync_usage_v15_"+session.uid, day=new Date().toISOString().slice(0,10);
@@ -80,7 +80,7 @@ async function runAutoSync(manual=false){
   const controller=new AbortController();syncAbort=controller;
   const timeout=setTimeout(()=>controller.abort(),15000);
   try{
-    requireCloudSession();
+    await requireCloudSession(controller.signal);
     await saveQueue.catch(()=>{throw new Error("No se pudo guardar la bóveda local. No se sincronizará.");});
     if(!identity()||!syncAvailable())return;
     const stored=getStored(), local=syncProfile(target), rawStored=localStorage.getItem(storage);
@@ -155,6 +155,8 @@ $("autoSyncEnabled").addEventListener("change",async()=>{
 });
 $("autoSyncNow").addEventListener("click",()=>{clearTimeout(syncTimer);syncTimer=null;runAutoSync(true);});
 document.addEventListener("visibilitychange",()=>{if(document.hidden){if(syncAbort)syncAbort.abort();clearTimeout(syncTimer);syncTimer=null;}else updateAutoSyncUI();});
+window.sundayPauseSync=()=>{if(syncAbort)syncAbort.abort();clearTimeout(syncTimer);syncTimer=null;syncStatus("En pausa por orden del usuario.",true);};
+window.sundayResumeSync=()=>{syncBlocked=false;updateAutoSyncUI();};
 window.addEventListener("storage",e=>{
   if(e.key===STORE_KEY&&vault){lock();alert("La bóveda cambió en otra pestaña. Desbloquéala de nuevo para evitar reemplazar datos.");}
 });

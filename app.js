@@ -61,7 +61,7 @@ async function decryptVault(record,key){
   const plain=await crypto.subtle.decrypt({name:"AES-GCM",iv:unb64(record.iv)},key,unb64(record.ciphertext));
   return JSON.parse(dec.decode(plain));
 }
-function emptyVault(){return {apiKey:"",openRouterKey:"",memories:[],tasks:[],messages:[],memorySuggestions:true,actionsEnabled:true};}
+function emptyVault(){return {apiKey:"",openRouterKey:"",memories:[],tasks:[],messages:[],memorySuggestions:true,actionsEnabled:true,routines:[],activity:[],routineDue:[],automationPaused:false,localAutoRead:false};}
 function persist(skipSync=false){
   if(!cryptoKey||!vault)return Promise.resolve();
   const storage=STORE_KEY, key=cryptoKey, snapshot=JSON.parse(JSON.stringify(vault)), salt=getStored().salt;
@@ -169,6 +169,7 @@ function offerSuggestion(suggestion){
 }
 function show(id){["setupScreen","unlockScreen","appShell","accountScreen"].forEach(x=>$(x).classList.toggle("hidden",x!==id));}
 function lock(){
+  window.sundaySessionForgetKey?.();window.sundayAutomationLock?.();window.sundayPauseCloud?.();
   if(typeof window.sundayReleaseLock==="function")window.sundayReleaseLock();
   if(typeof window.sundayWorkbenchLock==="function")window.sundayWorkbenchLock();
   clearTimeout(lockTimer);lockTimer=null;
@@ -182,16 +183,14 @@ function lock(){
   for(const id of ["chatInput","memoryText","taskText","apiKey","openRouterKey"])$(id).value="";
   $("chatForm").querySelector("button").disabled=false;
   $("lockBtn").classList.add("hidden");
-  $("masterPassword").value="";
+  $("masterPassword").value="";$("accountPassword").value="";
   $("newPassword").value="";$("confirmPassword").value="";
   $("accountRestorePassword").value="";$("cloudPassword").value="";
   show("unlockScreen");
 }
-function scheduleLock(){
-  clearTimeout(lockTimer);
-  lockTimer=setTimeout(()=>{if(cryptoKey)lock();},60000);
-}
-function touch(){if(cryptoKey)scheduleLock();}
+// Domingo quiere una sesión activa hasta cerrar el navegador. La clave sigue en memoria.
+function scheduleLock(){}
+function touch(){if(cryptoKey)window.sundayAutomationTick?.();}
 function addBubble(role,text){
   const el=document.createElement("div");el.className="bubble "+role;
   const name=document.createElement("b");name.textContent=role==="user"?"Tú":"Sunday";
@@ -215,6 +214,7 @@ $("memorySearch").addEventListener("input",renderMemoryList);
 function render(){
   if(!vault)return;
   if(typeof updateAutoSyncUI==="function")updateAutoSyncUI();
+  window.sundaySessionRemember?.();window.sundayAutomationRender?.();
   $("lockBtn").classList.remove("hidden");
   $("memorySuggestionsEnabled").checked=vault.memorySuggestions!==false;
   $("actionsEnabled").checked=vault.actionsEnabled!==false;
@@ -239,7 +239,7 @@ async function unlockWith(password){
   if(typeof vault.apiKey!=="string") vault.apiKey="";
   if(typeof vault.memorySuggestions!=="boolean")vault.memorySuggestions=true;
   if(typeof vault.actionsEnabled!=="boolean")vault.actionsEnabled=true;
-  $("masterPassword").value="";
+  $("masterPassword").value="";$("accountPassword").value="";
   show("appShell");render();touch();
 }
 $("setupForm").addEventListener("submit",async e=>{
@@ -274,12 +274,11 @@ $("unlockForm").addEventListener("submit",async e=>{
 });
 $("lockBtn").addEventListener("click",lock);
 $("lockNowBtn").addEventListener("click",lock);
-document.addEventListener("visibilitychange",()=>{if(document.hidden&&cryptoKey)lock();});
-window.addEventListener("pagehide",()=>{if(cryptoKey)lock();});
+// Background tabs keep the local vault unlocked; voice/sync pause independently. No plaintext key is written to disk.
 document.addEventListener("click",()=>{if(cryptoKey)touch();});
 document.addEventListener("keydown",()=>{if(cryptoKey)touch();});
 
-document.querySelectorAll(".tab").forEach(btn=>btn.addEventListener("click",()=>{document.querySelectorAll(".tab,.panel").forEach(x=>x.classList.remove("active"));btn.classList.add("active");$(btn.dataset.tab).classList.add("active");touch();}));
+document.querySelectorAll(".tab").forEach(btn=>btn.addEventListener("click",()=>{document.querySelectorAll(".tab,.panel").forEach(x=>x.classList.remove("active"));document.querySelectorAll(".tab").forEach(x=>x.removeAttribute("aria-current"));btn.classList.add("active");btn.setAttribute("aria-current","page");$(btn.dataset.tab).classList.add("active");touch();}));
 $("apiForm").addEventListener("submit",async e=>{
   e.preventDefault();const key=$("apiKey").value.trim();if(!key){alert("Pega tu clave API.");return;}
   vault.apiKey=key;vault.geminiFreeConfirmed=false;$("apiKey").value="";await persist();render();touch();
@@ -305,7 +304,7 @@ $("approveSuggestion").addEventListener("click",async()=>{
   if(!text||text.length>300||sensitiveMemory(text)){alert("Revisa el recuerdo: no incluyas claves ni datos confidenciales.");return;}
   if(duplicateMemory(text)){clearSuggestion();alert("Este recuerdo ya existe.");return;}
   vault.memories.unshift({category:pendingMemory.category,text,at:Date.now()});
-  clearSuggestion();await persist();render();touch();
+  clearSuggestion();await persist();window.sundayLog?.("memoria","Recuerdo aprobado","ok");render();touch();
   if(vault)$("chatStatus").textContent="Recuerdo aprobado y guardado cifrado.";
 });
 
@@ -316,10 +315,10 @@ $("actionsEnabled").addEventListener("change",async()=>{
   await persist();touch();
 });
 $("actionDiscard").addEventListener("click",()=>{
-  clearAction();if(vault)$("chatStatus").textContent="Acción cancelada. No se ejecutó.";
+  clearAction();if(vault)window.sundayLog?.("acción","Propuesta cancelada","cancelado");if(vault)$("chatStatus").textContent="Acción cancelada. No se ejecutó.";
 });
 $("actionApprove").addEventListener("click",async()=>{
-  if(!vault||!pendingAction||vault.actionsEnabled===false)return;
+  if(!vault||!pendingAction||vault.actionsEnabled===false||window.sundayIsPaused?.())return;
   const session=vault;
   const action=validateAction({type:pendingAction.type,text:$("actionText").value});
   if(!action){alert("Revisa el contenido: está vacío, excede el límite o parece contener datos confidenciales.");return;}
@@ -332,11 +331,11 @@ $("actionApprove").addEventListener("click",async()=>{
       }
       vault.tasks.unshift({text:action.text,mode:"approval",at:Date.now()});
       await persist();
-      if(vault===session){render();$("chatStatus").textContent="Tarea guardada cifrada. Puedes verla en Tareas.";}
+      if(vault===session){window.sundayLog?.("acción","Tarea guardada","ok");render();$("chatStatus").textContent="Tarea guardada cifrada. Puedes verla en Agenda.";}
     }else if(action.type==="copy"){
       if(!navigator.clipboard?.writeText)throw new Error("Portapapeles no disponible en este navegador.");
       await navigator.clipboard.writeText(action.text);
-      if(vault===session)$("chatStatus").textContent="Texto copiado al portapapeles.";
+      if(vault===session){window.sundayLog?.("acción","Texto copiado","ok");$("chatStatus").textContent="Texto copiado al portapapeles.";}
     }else{
       const url=actionLink(action);
       if(!url)throw new Error("Acción no permitida.");
@@ -344,16 +343,34 @@ $("actionApprove").addEventListener("click",async()=>{
       const a=document.createElement("a");
       a.href=url;a.target="_blank";a.rel="noopener noreferrer";a.referrerPolicy="no-referrer";
       a.click();
-      if(vault===session)$("chatStatus").textContent="Se solicitó abrir "+ACTIONS[action.type].label.replace(/^Abrir |^Buscar en /,"")+". Confirma el resultado en la otra aplicación.";
+      if(vault===session){window.sundayLog?.("acción",ACTIONS[action.type].label,"solicitado");$("chatStatus").textContent="Se solicitó abrir "+ACTIONS[action.type].label.replace(/^Abrir |^Buscar en /,"")+". Confirma el resultado en la otra aplicación.";}
     }
   }catch(err){
-    if(vault===session){offerAction(action);$("chatStatus").textContent="No se completó la acción: "+err.message;}
+    if(vault===session){window.sundayLog?.("acción",ACTIONS[action.type].label,"error");offerAction(action);$("chatStatus").textContent="No se completó la acción: "+err.message;}
   }
   touch();
 });
 
+// Keyboard composer: Enter submits, Shift+Enter keeps the multiline draft. IME is not interrupted.
+$("chatInput").addEventListener("keydown",e=>{
+  if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){
+    e.preventDefault();if(vault&&!activeChat&&!$("chatForm").querySelector("button").disabled&&$("chatInput").value.trim())$("chatForm").requestSubmit();
+  }
+});
 $("chatForm").addEventListener("submit",async e=>{
-  e.preventDefault();if(!vault||activeChat)return;const text=$("chatInput").value.trim();if(!text)return;
+  e.preventDefault();if(!vault||activeChat)return;if(window.sundayIsPaused?.()){alert("Sunday está en pausa. Reanúdala en el aviso superior.");return;}let text=$("chatInput").value.trim();if(!text)return;text=text.replace(/^Sunday[, :]+(?=\S)/iu,"");
+  const naturalCommands=[
+    [/^(?:investiga|investigar)(?: sobre)?\s+(.+)$/iu,"/investigar "],
+    [/^(?:busca|buscar)(?: en Google)?\s+(.+)$/iu,"/buscar "],
+    [/^(?:recu[eé]rdame|registra una tarea para)\s+(.+)$/iu,"/tarea "],
+    [/^(?:prepara|redacta)(?: un)? correo(?: que diga)?\s+(.+)$/iu,"/correo "],
+    [/^(?:prepara|redacta)(?: un)? (?:mensaje de )?WhatsApp(?: que diga)?\s+(.+)$/iu,"/whatsapp "]
+  ];
+  for(const [pattern,prefix] of naturalCommands){const m=pattern.exec(text);if(m){text=prefix+m[1];break;}}
+  if(/^(?:pausa|pausar)(?: Sunday| todo)?[.!]?$/iu.test(text)){$("chatInput").value="";window.sundayEmergencyStop?.();return;}
+  const nav=/^abre (?:la |el |mis )?(agenda|memoria|acciones|ajustes)[.!]?$/iu.exec(text);
+  if(nav){const tabs={agenda:"tasks",memoria:"memory",acciones:"workbench",ajustes:"settings"};document.querySelector('.tab[data-tab="'+tabs[nav[1].toLowerCase()]+'"]').click();$("chatInput").value="";return;}
+
   if((pendingMemory||pendingAction)&&!confirm("Hay una propuesta pendiente. ¿Descartarla y enviar el nuevo mensaje?"))return;
   clearSuggestion();clearAction();
   if(typeof window.sundayWorkbenchCommand==="function"&&window.sundayWorkbenchCommand(text)){$("chatInput").value="";touch();return;}
@@ -429,8 +446,8 @@ $("chatForm").addEventListener("submit",async e=>{
     if(!current())return;
     const parsed=parseAssistantResponse(answer,text);
     answer=parsed.answer;
-    answerBubble.textContent=answer;vault.messages.push({role:"assistant",text:answer,at:Date.now()});render();await persist();if(!current())return;if(allowActions&&vault.actionsEnabled!==false&&parsed.action)offerAction(parsed.action);else if(allowSuggestions&&vault.memorySuggestions!==false)offerSuggestion(parsed.suggestion);$("chatStatus").textContent=`Respuesta recibida mediante ${provider}. Conversación guardada cifrada.`;
-  }catch(err){if(!current())return;answerBubble.textContent="Sunday IA no pudo obtener respuesta: "+err.message;$("chatStatus").textContent="Comprueba conexión, claves y límites gratuitos. No se intentó ningún modelo de pago.";}
+    answerBubble.textContent=answer;vault.messages.push({role:"assistant",text:answer,at:Date.now()});render();await persist();if(!current())return;if(allowActions&&vault.actionsEnabled!==false&&parsed.action)offerAction(parsed.action);else if(allowSuggestions&&vault.memorySuggestions!==false)offerSuggestion(parsed.suggestion);$("chatStatus").textContent=`Respuesta recibida mediante ${provider}. Conversación guardada cifrada.`;window.sundayLog?.("chat","Respuesta de "+provider,"ok");window.sundayAutoRead?.();
+  }catch(err){if(!current())return;window.sundayLog?.("chat","Respuesta no completada","error");answerBubble.textContent="Sunday IA no pudo obtener respuesta: "+err.message;$("chatStatus").textContent="Comprueba conexión, claves y límites gratuitos. No se intentó ningún modelo de pago.";}
   finally{if(current()){activeChat=null;button.disabled=false;$("chatCancel").disabled=true;touch();}}
 });
 $("exportBtn").addEventListener("click",async()=>{

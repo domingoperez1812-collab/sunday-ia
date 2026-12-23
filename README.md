@@ -1,20 +1,20 @@
-# Sunday IA — Web V16.0
+# Sunday IA — Web V17.0
 
 [Abre Sunday IA](https://domingoperez1812-collab.github.io/sunday-ia/).
 
-Asistente personal web con nutria interactiva y bóveda cifrada, memoria, tareas, investigación pública y acciones supervisadas. Se ejecuta en GitHub Pages y se puede instalar como PWA. El complemento independiente de Windows está disponible en la sección Investigar.
+Sunday es una nutria asistente 3D con logo vectorial, una interfaz de escritorio adaptable a móvil, chat, bóveda cifrada, agenda, memoria, acciones y configuración privada. Las capacidades están limitadas a funciones comprobables y supervisadas.
 
-## Actualizar sin perder datos
-- Exporta primero tu copia cifrada desde Ajustes.
-- Recarga la página o cierra y abre la PWA. **No borres los datos del sitio**: eso eliminaría tu bóveda local.
-- La versión conserva el formato cifrado v1 y la dirección original. No requiere crear cuenta nueva.
+## Uso gratuito
 
-## Uso gratuito y privacidad
-- Los comandos locales no consumen cuota de IA. OpenRouter usa solo `openrouter/free`.
-- Gemini requiere confirmar que el proyecto no tiene facturación activada. Sunday no puede verificar el estado comercial de la cuenta; no se solicita activar facturación.
-- La bóveda cifra datos locales mediante PBKDF2 (SHA-256) y AES-GCM. Las claves API configuradas no se sincronizan; evita poner secretos en mensajes.
-- Conversar comparte el mensaje y el contexto pertinente con tu proveedor. Buscar fuentes comparte únicamente la consulta con la fuente seleccionada.
-- La voz depende de las funciones del navegador. El dictado puede enviar audio al servicio de voz del navegador, por eso requiere confirmación. La lectura usa una voz española local si existe.
-- El complemento Windows es independiente: abre apps permitidas y mueve archivos o carpetas en tu perfil al mismo disco, con revisión antes de realizar cada acción. No usa servidor remoto, no borra, ni controla el ratón o la pantalla.
+- No se activan planes ni facturación. Todas las acciones locales y las consultas a las fuentes públicas son gratuitas. OpenRouter solicita solo `openrouter/free`; Gemini necesita una clave y confirmación explícita de proyecto sin facturación.
+- No existe un agente que controle otras páginas o tu pantalla. Puedes investigar fuentes públicas (Wikipedia, Crossref, Europe PMC), preparar una síntesis revisable, explorar carpetas elegidas y abrir búsquedas generales con tu aprobación.
+- El complemento Python local de Windows/Linux permite operaciones de archivos supervisadas, apartar y restaurar elementos sin borrado permanente, abrir apps permitidas e inspeccionar su historial local.
+- Las rutinas no ejecutan acciones externas solas. Solo crean pendientes de revisión mientras la web está visible y desbloqueada, o al regresar; no se programan alarmas cuando esté cerrada.
 
-El ZIP V13 antiguo del repositorio se conserva solo como versión histórica. Consulta LEEME.txt para más detalles.
+## Sesión privada y actualización
+
+La bóveda v1 conserva los datos existentes. La web no se bloquea al ocultarla ni por inactividad. Una SharedWorker compatible mantiene la clave AES no extraíble en memoria para una recarga si sobrevive la sesión; en navegadores incompatibles o si la sesión se termina, pide contraseña. Cerrar el navegador elimina esa memoria. Utiliza Bloquear para impedir acceso en equipos compartidos. No se guardan claves crudas, contraseñas ni tokens de cuenta en localStorage/sessionStorage.
+
+**No borres los datos del sitio.** Recarga o cierra y vuelve a abrir la PWA. Exporta copias cifradas y guárdalas de forma privada. Consulta LEEME.txt para las funciones y limitaciones.
+
+El ZIP antiguo V13 se conserva únicamente como historial.

@@ -1,6 +1,6 @@
-const CACHE = 'sunday-ia-v16.0.1';
+const CACHE = 'sunday-ia-v17.0';
 const PAGE = new URL('./index.html',self.registration.scope).href;
-const ASSETS = ['./index.html','./styles.css?v=16.0','./app.js?v=16.0','./sunday-icon-192.png','./sunday-icon-512.png','./manifest.webmanifest','./accounts.js?v=16.0','./firebase-config.js?v=16.0','./sync.js?v=16.0','./workbench.js?v=16.0','./release.js?v=16.0','./otter-ready.png','./otter-working.png','./otter-review.png','./otter-error.png','./otter-listening.png','./otter-reply.png','./otter-blink.png','./sunday_escritorio.py'];
+const ASSETS = ['./index.html','./styles.css?v=17.0','./app.js?v=17.0','./sunday-icon-192.png','./sunday-icon-512.png','./manifest.webmanifest','./accounts.js?v=17.0','./firebase-config.js?v=17.0','./sync.js?v=17.0','./workbench.js?v=17.0','./release.js?v=17.0','./otter-logo.svg','./otter-3d-ready.png','./otter-3d-working.png','./otter-3d-review.png','./otter-3d-error.png','./otter-3d-listening.png','./otter-3d-reply.png','./otter-3d-blink.png','./otter-3d-happy.png','./sunday_escritorio.py','./automation.js?v=17.0','./session.js?v=17.0','./session-worker.js?v=17.0'];
 const STATIC = new Set(ASSETS.map(x=>new URL(x,self.registration.scope).href));
 self.addEventListener('install',e=>e.waitUntil((async()=>{
   const cache=await caches.open(CACHE);
