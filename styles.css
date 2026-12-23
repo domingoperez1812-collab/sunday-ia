@@ -25,3 +25,28 @@ input,textarea,select{width:100%;max-width:100%;border:1px solid #3d405a;border-
 #accountEntry{margin-left:auto}#accountEntry+#lockBtn{margin-left:0}#accountScreen .secondary{margin-top:4px}#accountSetupOptions input,#cloudPanel input{margin-top:6px}#cloudPanel{margin-top:13px}#accountBadge{color:var(--mint)}
 
 .bench-actions{display:flex;gap:8px}.source-link{color:var(--mint);overflow-wrap:anywhere}.desk-preview{max-height:240px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:inherit}.tab[data-tab="workbench"]{overflow-wrap:anywhere}
+/* V16 responsive supervised controls */
+.voice-controls{display:flex;flex-wrap:wrap;gap:.4rem;margin:.5rem 0}.voice-controls button{flex:1 1 105px;min-width:0;font-size:.81rem;padding:.6rem .35rem;white-space:normal}.voice-controls button:disabled{opacity:.55}.item details>summary{cursor:pointer}
+/* Sunday otter: a companion inside the page, not a system-wide overlay. */
+main{padding-bottom:128px}
+.mascot-dock{position:fixed;right:max(16px,calc((100vw - 760px)/2 + 10px));bottom:max(12px,env(safe-area-inset-bottom));z-index:30;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.mascot-button{background:transparent;border:0;color:var(--text);padding:0 0 2px;display:flex;align-items:center;gap:4px;filter:drop-shadow(0 8px 13px #0009);min-height:94px;border-radius:28px;max-width:260px}
+.mascot-button:focus-visible{outline:3px solid var(--mint);outline-offset:4px}
+.mascot-art{width:102px;height:102px;border-radius:44%;background:radial-gradient(ellipse,#45365599,transparent 70%);display:grid;place-items:center;flex:none}
+.mascot-art img{width:100%;height:100%;object-fit:contain;transform-origin:50% 85%;animation:otter-breathe 3.4s ease-in-out infinite}
+.mascot-speech{display:grid;text-align:left;background:#25243a;border:1px solid #60507c;padding:8px 11px;border-radius:15px 15px 3px 15px;max-width:147px;line-height:1.2}
+.mascot-speech strong{font-size:11px;color:#f3e7ff}.mascot-speech small{font-size:11px;color:#bdeee0;margin-top:3px}
+.mascot-button[data-state=working] img{animation:otter-think 1.4s ease-in-out infinite}.mascot-button[data-state=listening] img{animation:otter-listen .95s ease-in-out infinite}.mascot-button[data-state=review] img{animation:otter-review 2s ease-in-out infinite}.mascot-button[data-state=answer] img{animation:otter-happy .9s ease-in-out 2}.mascot-button[data-state=error] img{animation:otter-error .65s ease-in-out 2}
+.mascot-button[data-state=review] .mascot-speech small{color:#ffd6a3}.mascot-button[data-state=error] .mascot-speech small{color:#ffb4bf}
+@keyframes otter-breathe{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-4px) scale(1.025)}}@keyframes otter-think{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(5deg) translateY(-2px)}}@keyframes otter-listen{0%,100%{transform:scale(.98)}50%{transform:scale(1.075)}}@keyframes otter-review{0%,100%{transform:rotate(0)}50%{transform:rotate(-8deg)}}@keyframes otter-happy{0%,100%{transform:translateY(0)}50%{transform:translateY(-13px) scale(1.04)}}@keyframes otter-error{0%,100%{transform:translateX(0)}30%{transform:translateX(-4px)}70%{transform:translateX(4px)}}
+.mascot-panel{position:absolute;right:0;bottom:104px;width:min(320px,calc(100vw - 32px));background:#202136;border:1px solid #67567e;border-radius:22px;padding:15px;box-shadow:0 12px 35px #000b;max-height:calc(100dvh - 130px);overflow:auto;animation:arrive .18s ease-out}
+.mascot-menu-title{display:flex;justify-content:space-between;align-items:center;gap:5px}.mascot-menu-title strong,.mascot-menu-title small{display:block}.mascot-menu-title small{font-size:11px;color:var(--muted)}.mascot-menu-title button{font-size:20px;line-height:1;padding:4px 10px}.hero-mark{width:100px;height:100px;border-radius:30px;box-shadow:none}
+@media(max-width:380px){.mascot-art{width:82px;height:82px}.mascot-button{min-height:82px}.mascot-panel{bottom:90px}.mascot-speech{max-width:126px}.hero-mark{width:74px;height:74px}.mascot-dock{right:10px;bottom:max(8px,env(safe-area-inset-bottom))}}
+@media(prefers-reduced-motion:reduce){.mascot-art img,.mascot-panel{animation:none!important}}
+/* Reserve actual viewport space for the floating pet: it must never cover Send or other controls. */
+body:has(#appShell:not(.hidden)){display:grid;grid-template-rows:auto minmax(0,1fr) 126px;min-height:0;height:100dvh;overflow:hidden}
+body:has(#appShell:not(.hidden)) .topbar{width:min(100%,760px);margin:0 auto}
+body:has(#appShell:not(.hidden)) main{width:min(100%,760px);min-height:0;margin:0 auto;overflow-y:auto;overscroll-behavior:contain;padding-bottom:20px}
+body:has(#appShell:not(.hidden)) footer{width:min(100%,760px);margin:0 auto;align-self:end;text-align:left;padding:4px 18px 8px;pointer-events:none;max-width:calc(100vw - 185px)}
+@media(max-width:480px){body:has(#appShell:not(.hidden)){grid-template-rows:auto minmax(0,1fr) 106px}.hero{padding:14px}.hero-mark{width:64px;height:64px}.hero h1{font-size:25px}.hero p:last-child{font-size:12px}.tabs{margin:9px 0}.chat-log{min-height:96px;max-height:32dvh}.panel-heading h2{font-size:19px}.mascot-art{width:82px;height:82px}.mascot-button{min-height:82px}.mascot-panel{bottom:90px}.mascot-dock{bottom:max(8px,env(safe-area-inset-bottom))}}
+@media(max-width:480px){body:has(#appShell:not(.hidden)) footer{visibility:hidden}.voice-controls button{flex-basis:88px}}

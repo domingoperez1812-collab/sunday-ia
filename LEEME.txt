@@ -1,10 +1,17 @@
-V15: sincronización opcional de copias cifradas y memoria mejorada. Sin cambios de reglas de Firebase.
+Sunday IA WEB V16.0
+Sitio: https://domingoperez1812-collab.github.io/sunday-ia/
 
-Sunday IA V15 — versión web para PC y móvil.
-Extraer el ZIP y subir los archivos de la aplicación a la raíz del repositorio web sunday-ia, sustituyendo los anteriores. Mantener la misma dirección HTTPS para conservar el almacenamiento local.
-No cambiar el repositorio privado Android con estos archivos.
-Firebase usa su proyecto sunday-ia en Spark. Las reglas firestore.rules ya se indicaron en la consola; este archivo es una referencia y no es necesario subirlo al sitio web.
-Usa la misma cuenta y contraseña maestra de Android para recuperar tu copia cifrada. Sincronización automática opcional en Ajustes, con detección de conflictos; manual disponible; cada dispositivo tiene sus propias claves API. No se comparte ChatGPT ni se incluye en esta versión web. El borrado o sustitución de datos requiere confirmación.
-Pruebas locales simuladas completadas; no se ha probado con el Firebase real.
+No cambia el formato de la bóveda v1, ni las reglas de Firebase. Antes de cualquier cambio exporta tu bóveda cifrada desde Ajustes. No borres el almacenamiento del navegador.
 
-V15: activa Sincronización automática por separado en cada dispositivo. Comprueba los cambios locales con una espera de hasta unos 20 segundos y revisa la nube cada 2 minutos mientras está visible y desbloqueada. Máximo 100 consultas automáticas diarias por cuenta en este dispositivo. Si vence la sesión, vuelve a iniciar sesión. Las claves configuradas nunca se incluyen en la copia; los secretos escritos en conversaciones sí podrían estar incluidos en el contenido cifrado. No utilizar varias pestañas a la vez. Memoria: busca recuerdos y prueba «Recuerda que prefiero...», con aprobación, incluso sin proveedor de IA.
+FUNCIONES
+- Nutria interactiva dentro de la aplicación: cambia de expresión al escuchar, procesar, esperar aprobación, responder o mostrar un error. Tócala para abrir los accesos rápidos. No es una superposición del sistema.
+- Chat, memoria cifrada y tareas; comandos locales con aprobación: /tarea, /recordar, /whatsapp, /correo, /copiar, /buscar, /mapa e /investigar.
+- OpenRouter usa exclusivamente openrouter/free; Gemini solo se intenta cuando confirmas que tu proyecto usa el nivel gratuito sin facturación. Sunday no puede consultar el estado de facturación del proyecto. No actives planes o facturación. Los límites y la disponibilidad dependen de los proveedores.
+- Dictado si tu navegador lo admite (confirma el posible procesamiento remoto). Lee respuestas con una voz española local si tienes una; no reproduce voz automáticamente.
+- Abre y restaura copias cifradas locales en Ajustes o en la pantalla de creación de bóveda. Al restaurar, no importa claves API desde el archivo y desactiva la sincronización automática hasta que la vuelvas a revisar.
+- Investiga Wikipedia, Crossref y Europe PMC. Son fuentes públicas, no un buscador general completo. El enlace Google abre búsquedas externas. Revisa los resultados y fuentes.
+- Abre TXT/MD local, edita notas y guarda después de revisar; no ejecuta código ni sobrescribe archivos.
+- Complemento opcional Sunday Escritorio descargable desde Investigar: en Windows con Python 3 y Tkinter (gratuitos), ejecuta sunday_escritorio.py. Abre apps permitidas y permite mover archivos/carpetas de tu perfil al mismo disco tras confirmación. No tiene conexión remota al chat, no borra, no controla pantalla/ratón ni ejecuta comandos arbitrarios.
+- Cuenta Firebase y sincronización cifrada opcional, foreground-only, si ya configurada. Las claves API no se envían con las copias remotas.
+
+No hay APIs de pago añadidas ni suscripciones. Las capacidades de voz dependen del navegador. Las operaciones de escritorio requieren Windows y pruebas en tu equipo.

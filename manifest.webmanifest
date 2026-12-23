@@ -7,6 +7,6 @@
   "display":"standalone",
   "background_color":"#10111e",
   "theme_color":"#10111e",
-  "description":"Tu asistente personal con memoria y bóveda cifrada.",
+  "description":"Tu nutria asistente personal con memoria y bóveda cifrada.",
   "icons":[{"src":"sunday-icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},{"src":"sunday-icon-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}]
 }

@@ -33,16 +33,23 @@
   async function wiki(lang,q,signal){
     const data=await get(wikiURL(lang,q),signal);
     if(!Array.isArray(data.query?.search))throw new Error("Formato no reconocido");
-    return data.query.search.slice(0,5).filter(i=>Number.isSafeInteger(i.pageid)&&i.pageid>0&&plain(i.title)).map(i=>({
+    return data.query.search.slice(0,5).filter(i=>i&&Number.isSafeInteger(i.pageid)&&i.pageid>0&&plain(i.title)).map(i=>({
       title:plain(i.title,170), detail:plain(i.snippet),
       source:"Wikipedia · "+(lang==="es"?"español":"inglés"),
       url:"https://"+wikiHosts[lang]+"/?curid="+i.pageid
     }));
   }
+  async function health(q,signal){
+    const url=new URL("https://www.ebi.ac.uk/europepmc/webservices/rest/search");
+    url.search=new URLSearchParams({query:q,format:"json",pageSize:"5",resultType:"lite"});
+    const data=await get(url,signal);
+    if(!Array.isArray(data.resultList?.result))throw new Error("Formato no reconocido");
+    return data.resultList.result.slice(0,5).filter(r=>r&&typeof r.id==="string"&&/^[A-Za-z0-9.-]{1,40}$/.test(r.id)&&typeof r.source==="string"&&/^[A-Z]{2,5}$/.test(r.source)&&plain(r.title)).map(r=>({title:plain(r.title,200),detail:[plain(r.authorString,100),plain(r.journalTitle,120),plain(r.pubYear,8)].filter(Boolean).join(" · "),source:"Europe PMC · referencia",url:"https://europepmc.org/article/"+encodeURIComponent(r.source)+"/"+encodeURIComponent(r.id)}));
+  }
   async function cross(q,signal){
     const data=await get(crossURL(q),signal);
     if(!Array.isArray(data.message?.items))throw new Error("Formato no reconocido");
-    return data.message.items.slice(0,5).filter(i=>typeof i.DOI==="string"&&/^10\.\d{4,9}\/[\w.()/:;+-]+$/i.test(i.DOI)&&plain(i.title?.[0])).map(i=>{
+    return data.message.items.slice(0,5).filter(i=>i&&typeof i.DOI==="string"&&/^10\.\d{4,9}\/[\w.()/:;+-]+$/i.test(i.DOI)&&plain(i.title?.[0])).map(i=>{
       const year=i.published?.["date-parts"]?.[0]?.[0];
       return {title:plain(i.title[0],200),detail:[plain(i["container-title"]?.[0],160),Number.isInteger(year)?year:""].filter(Boolean).join(" · "),source:"Crossref · referencia",url:"https://doi.org/"+i.DOI.split("/").map(encodeURIComponent).join("/")};
     });
@@ -74,11 +81,11 @@
     cancel();resetResults();
     const current={controller:new AbortController(),session:vault};search=current;
     el('webSubmit').disabled=true;el('webStop').disabled=false;
-    ws.textContent=mode==="papers"?"Consultando Crossref…":mode==="both"?"Consultando Wikipedia y Crossref…":"Consultando Wikipedia en español…";
+    ws.textContent=mode==="all"?"Consultando fuentes públicas…":mode==="health"?"Consultando Europe PMC…":mode==="papers"?"Consultando Crossref…":mode==="both"?"Consultando Wikipedia y Crossref…":"Consultando Wikipedia en español…";
     const valid=()=>search===current&&vault===current.session&&!current.controller.signal.aborted;
     const signal=current.controller.signal;
     try{
-      const attempts=mode==="papers"?[cross(q,signal)]:mode==="both"?[wiki("es",q,signal),cross(q,signal)]:[wiki("es",q,signal)];
+      const attempts=mode==="all"?[wiki("es",q,signal),cross(q,signal),health(q,signal)]:mode==="health"?[health(q,signal)]:mode==="papers"?[cross(q,signal)]:mode==="both"?[wiki("es",q,signal),cross(q,signal)]:[wiki("es",q,signal)];
       const result=await Promise.allSettled(attempts);
       if(!valid())return;
       let matches=result.flatMap(r=>r.status==="fulfilled"?r.value:[]), incomplete=result.some(r=>r.status==="rejected");

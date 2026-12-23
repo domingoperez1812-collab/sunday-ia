@@ -164,7 +164,7 @@ async function restoreCloud(password,initial){
       if(accountEpoch!==epoch||STORE_KEY!==storage||getStored())throw new Error("La sesión cambió.");
       setStored({version:1,salt:record.salt,record:encrypted});cryptoKey=cloudKey;vault=newVault;
     }else{
-      if(activeChat){activeChat.abort();activeChat=null;AC("chatForm").querySelector("button[type=submit]").disabled=false;}
+      if(activeChat){activeChat.abort();activeChat=null;AC("chatForm").querySelector("button[type=submit]").disabled=false;AC("chatCancel").disabled=true;}
       clearSuggestion();clearAction();
       Object.assign(localVault,data);await persist();
     }
