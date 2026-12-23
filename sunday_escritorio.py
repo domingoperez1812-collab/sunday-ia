@@ -67,11 +67,13 @@ def execute_move(proposal, profile=HOME):
 def launch(key):
     if sys.platform != "win32":
         raise OSError("Este complemento solo está habilitado en Windows.")
-    root = Path(os.environ.get("SystemRoot", r"C:\Windows")) / "System32"
+    root = Path(os.environ.get("SystemRoot", r"C:\Windows"))
     names = {"calc": "calc.exe", "editor": "notepad.exe", "explorer": "explorer.exe"}
     if key not in names:
         raise ValueError("Aplicación no permitida.")
-    subprocess.Popen([str(root / names[key])], shell=False, close_fds=True)
+    exe = root / names[key] if key=="explorer" else root / "System32" / names[key]
+    if not exe.is_file():raise OSError("No se encontró la aplicación permitida.")
+    subprocess.Popen([str(exe)], shell=False, close_fds=True)
 
 def gui():
     import tkinter as tk
