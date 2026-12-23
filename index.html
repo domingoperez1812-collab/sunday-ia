@@ -4,23 +4,24 @@
   <meta charset="utf-8">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src https://generativelanguage.googleapis.com https://openrouter.ai https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://es.wikipedia.org https://en.wikipedia.org https://api.crossref.org https://www.ebi.ac.uk; worker-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#10111e">
+  <meta name="theme-color" content="#f4f0e6">
   <title>Sunday IA</title>
   <link rel="icon" type="image/svg+xml" href="otter-logo.svg"><link rel="icon" type="image/png" href="sunday-icon-192.png">
   <link rel="apple-touch-icon" href="sunday-icon-192.png">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="styles.css?v=17.0">
+  <link rel="stylesheet" href="styles.css?v=18.0">
 </head>
 <body>
   <header class="topbar">
     <img class="brand-mark" src="otter-logo.svg" alt="Logo Sunday IA" width="44" height="44">
-    <div class="brand-name"><strong>Sunday<span> IA</span></strong><small>Tu copiloto privado</small></div>
+    <div class="brand-name"><strong>Sunday<span> IA</span></strong><small>Tu estudio personal · <strong class="version-mark">V18.0</strong></small></div>
     <button id="accountEntry" class="small-button" type="button">Cuenta</button><button id="lockBtn" class="small-button hidden" type="button">Bloquear</button>
   </header>
 
   <main tabindex="0" aria-label="Contenido principal desplazable">
+    <div id="updateNotice" class="update-notice hidden" role="status"><strong>Hay una versión nueva de Sunday.</strong><span>Tu bóveda se conserva. Abre la nueva interfaz cuando termines lo que estás haciendo.</span><a href="app-v18.html" data-update-link>Actualizar interfaz ↗︎</a></div>
     <p id="syncNotice" class="hint hidden" role="status"></p>
-    <section id="accountScreen" class="auth-card hidden">
+    <section id="accountScreen" class="auth-card hidden"><div class="auth-illustration"><div class="auth-version">SUNDAY · ESTUDIO V18.0</div><img src="otter-3d-ready.png" alt="Sunday, nutria 3D" width="210" height="210"><h2>Aquí comienza tu día.</h2><p>Desbloquea tu espacio privado. Conversa, organiza tu día y haz tareas con tu nutria.</p><div class="auth-features"><span>◈ Conversación</span><span>✓ Agenda</span><span>⌕ Acciones</span></div><a class="source-link" href="app-v18.html" data-update-link>Acceso alternativo actualizado ↗︎</a></div><div class="auth-content">
       <p class="eyebrow">SUNDAY IA · CUENTAS</p>
       <h1>Tu cuenta Sunday</h1>
       <p>Usa tu correo para acceder a tu propia cuenta desde Android o PC.</p>
@@ -39,8 +40,8 @@
       <button id="accountSignout" class="secondary hidden" type="button">Cerrar sesión de cuenta</button>
       <button id="useLocalAccount" class="secondary" type="button">Continuar con bóveda local</button>
       <button id="backToVault" class="secondary" type="button">Volver</button>
-    </section>
-    <section id="setupScreen" class="auth-card hidden">
+    </div></section>
+    <section id="setupScreen" class="auth-card hidden"><div class="auth-illustration"><div class="auth-version">SUNDAY · ESTUDIO V18.0</div><img src="otter-3d-ready.png" alt="Sunday, nutria 3D" width="210" height="210"><h2>Aquí comienza tu día.</h2><p>Desbloquea tu espacio privado. Conversa, organiza tu día y haz tareas con tu nutria.</p><div class="auth-features"><span>◈ Conversación</span><span>✓ Agenda</span><span>⌕ Acciones</span></div><a class="source-link" href="app-v18.html" data-update-link>Acceso alternativo actualizado ↗︎</a></div><div class="auth-content">
       <p class="eyebrow">BÓVEDA PRIVADA · PRIMER USO</p>
       <h1>Crear tu bóveda</h1>
       <p>La contraseña protege y cifra los datos guardados en este dispositivo. No se envía a Google ni a GitHub.</p>
@@ -61,9 +62,9 @@
       <button type="button" id="adoptLocal" class="secondary">Copiar mi bóveda local a esta cuenta</button>
       <p id="accountSetupStatus" class="hint" role="status"></p>
       </div>
-    </section>
+    </div></section>
 
-    <section id="unlockScreen" class="auth-card hidden">
+    <section id="unlockScreen" class="auth-card hidden"><div class="auth-illustration"><div class="auth-version">SUNDAY · ESTUDIO V18.0</div><img src="otter-3d-ready.png" alt="Sunday, nutria 3D" width="210" height="210"><h2>Aquí comienza tu día.</h2><p>Desbloquea tu espacio privado. Conversa, organiza tu día y haz tareas con tu nutria.</p><div class="auth-features"><span>◈ Conversación</span><span>✓ Agenda</span><span>⌕ Acciones</span></div><a class="source-link" href="app-v18.html" data-update-link>Acceso alternativo actualizado ↗︎</a></div><div class="auth-content">
       <p class="eyebrow">SUNDAY IA · BÓVEDA BLOQUEADA</p>
       <h1>Bienvenido de nuevo</h1>
       <p>Introduce tu contraseña maestra para desbloquear tus datos en este dispositivo.</p>
@@ -73,58 +74,28 @@
         <button class="primary" type="submit">Desbloquear Sunday IA</button>
       </form>
       <p id="unlockError" class="error" role="alert"></p>
-    </section>
+    </div></section>
 
-    <div id="appShell" class="hidden">
-      <div class="mascot-dock">
-        <button id="capsuleToggle" type="button" class="mascot-button" aria-label="Sunday, abrir accesos rápidos" aria-expanded="false" aria-controls="capsulePanel" data-state="ready">
-          <span class="mascot-speech"><strong>Sunday</strong><small id="capsuleState" role="status">¡Hola!</small></span>
-          <span class="mascot-art"><img id="mascotImage" src="otter-3d-ready.png" alt="" width="96" height="96"></span>
-        </button>
-        <section id="capsulePanel" class="mascot-panel hidden" aria-label="Accesos rápidos de Sunday">
-          <div class="mascot-menu-title"><div><strong>¿En qué te ayudo?</strong><small>Elige una acción</small></div><button id="mascotClose" type="button" class="small-button" aria-label="Cerrar accesos rápidos">×</button></div>
-          <div class="capsule-shortcuts">
-            <button type="button" data-capsule-tab="chat">💬 Conversar</button>
-            <button type="button" data-capsule-tab="memory">💜 Memoria</button>
-            <button type="button" data-capsule-tab="tasks">✓ Tareas</button>
-            <button type="button" data-capsule-tab="workbench">🔎 Investigar</button>
-            <button type="button" data-capsule-tab="settings">⚙ Ajustes</button>
-            <button type="button" id="mascotLock">🔒 Bloquear</button><button type="button" id="mascotEmergency" class="danger">⏸ Pausar Sunday</button>
-          </div>
-          <p class="hint">Solo actúo dentro de Sunday. No observo otras aplicaciones ni tu pantalla. Puedes cerrar este menú en cualquier momento.</p>
-        </section>
-      </div>
-      <section class="hero">
-        <div class="hero-text"><p class="eyebrow"><span class="online-dot"></span> TU NUTRIA ASISTENTE</p>
-        <h1>Hola, soy <span>Sunday.</span></h1>
-        <p>Conversa, investiga y organiza tu día. Tú decides qué acciones se ejecutan.</p></div>
-        <img class="hero-mark" src="otter-3d-ready.png" alt="" width="104" height="104">
-      </section>
+    <div id="appShell" class="workspace hidden">
       <nav class="tabs" aria-label="Secciones principales">
         <button class="tab active" data-tab="chat" aria-current="page"><span aria-hidden="true">◈</span>Inicio</button>
         <button class="tab" data-tab="workbench"><span aria-hidden="true">⌕</span>Acciones</button>
         <button class="tab" data-tab="tasks"><span aria-hidden="true">✓</span>Agenda</button>
         <button class="tab" data-tab="memory"><span aria-hidden="true">◉</span>Memoria</button>
-        <button class="tab" data-tab="settings"><span aria-hidden="true">⚙</span>Ajustes</button>
-        <p class="nav-note">Modo gratuito · Datos cifrados</p>
+        <button class="tab" data-tab="settings"><span aria-hidden="true">⚙︎</span>Ajustes</button>
+        <button id="paletteOpen" class="palette-key" type="button">⌘ Buscar <kbd>Ctrl K</kbd></button><p class="nav-note"><span class="nav-dot"></span> Privado · Gratis</p>
       </nav>
+      <div class="workspace-main">
+      <section class="hero">
+        <div class="hero-text"><p class="eyebrow"><span class="online-dot"></span> TU ESPACIO PERSONAL</p>
+        <h1>¿Qué hacemos <span>hoy?</span></h1>
+        <p>Todo lo que necesites, a tu ritmo.</p></div>
+        
+      </section>
       <section id="pauseBanner" class="pause-banner hidden" role="status"><strong>Sunday está en pausa.</strong><span>Las rutinas y acciones nuevas están detenidas.</span><button type="button" id="resumeSunday" class="primary">Reanudar</button></section>
       <section id="chat" class="panel active">
-        <div class="panel-heading"><div><h2>Conversación</h2><p>Escribe o dicta; puedes probar los comandos sin configurar una IA.</p></div><span class="secure-label">Cifrado local</span></div>
+        <div class="panel-heading chat-heading"><div><p class="eyebrow">CONVERSACIONES</p><button type="button" id="chatPicker" class="conversation-title" aria-label="Elegir conversación"><span id="currentChatTitle">Conversación principal</span> ▾</button><p id="chatScope">Historial principal · cifrado local</p></div><div class="chat-heading-actions"><button type="button" id="newChat" class="icon-pill" aria-label="Nueva conversación">＋</button><button type="button" id="paletteOpenMobile" class="icon-pill" aria-label="Comandos rápidos">⌕</button><span class="secure-label">Privado</span></div></div>
         <div id="chatLog" class="chat-log" tabindex="0" role="log" aria-label="Historial de conversación" aria-live="polite"></div>
-        <div class="quick-prompts" aria-label="Sugerencias de acciones">
-          <button type="button" data-prompt="/recordar ">Recordar</button>
-          <button type="button" data-prompt="/investigar ">Investigar</button>
-          <button type="button" data-prompt="/tarea ">＋ Tarea</button>
-          <button type="button" data-prompt="/whatsapp ">WhatsApp</button>
-          <button type="button" data-prompt="/mapa ">Mapa</button>
-          <button type="button" data-prompt="/correo ">Correo</button>
-        </div>
-        <form id="chatForm" class="composer">
-          <textarea id="chatInput" rows="1" maxlength="4000" aria-label="Mensaje" placeholder="Escríbele a Sunday..." autocomplete="off" required></textarea>
-          <button type="submit" aria-label="Enviar">➤</button>
-        </form>
-        <div class="bench-actions voice-controls"><button id="chatCancel" type="button" class="secondary" aria-label="Detener respuesta" disabled>Detener</button><button id="voiceInput" type="button" class="secondary" disabled>Dictar</button><button id="voiceRead" type="button" class="secondary" aria-label="Leer respuesta" disabled>Leer</button></div><p id="voiceStatus" class="hint" role="status">Enter envía · Shift+Enter añade una línea · La voz depende del navegador.</p>
         <article id="memorySuggestion" class="item hidden" aria-live="polite">
           <h3>¿Quieres que recuerde esto?</h3>
           <p id="suggestedMemoryCategory" class="meta"></p>
@@ -143,7 +114,7 @@
           <button id="actionDiscard" type="button" class="secondary">Cancelar</button>
         </article>
         <details class="item">
-          <summary>Acciones disponibles</summary>
+          <summary>Ideas de comandos</summary>
           <p>Pide una acción con lenguaje natural o usa estos comandos directos, sin consumir cuota de IA:</p>
           <ul>
             <li><code>/tarea</code> Revisar extintores</li>
@@ -156,6 +127,23 @@
           <p class="hint">Cada acción requiere tu aprobación. Los borradores no se envían automáticamente.</p>
         </details>
         <p id="chatStatus" class="hint">Configura tu clave API en Ajustes para comenzar.</p>
+        <div class="composer-zone">
+        <div class="quick-prompts" aria-label="Sugerencias de acciones"><button type="button" id="templatesOpen">✦ Plantillas</button>
+          <button type="button" data-prompt="/recordar ">Recordar</button>
+          <button type="button" data-prompt="/investigar ">Investigar</button>
+          <button type="button" data-prompt="/tarea ">＋ Tarea</button>
+          <button type="button" data-prompt="/whatsapp ">WhatsApp</button>
+          <button type="button" data-prompt="/mapa ">Mapa</button>
+          <button type="button" data-prompt="/correo ">Correo</button>
+        </div>
+        <form id="chatForm" class="composer">
+          <textarea id="chatInput" rows="1" maxlength="4000" aria-label="Mensaje" placeholder="Escríbele a Sunday..." autocomplete="off" required></textarea>
+          <button type="submit" aria-label="Enviar">➤</button>
+        </form>
+        <div class="bench-actions voice-controls"><button id="chatCancel" type="button" class="secondary" aria-label="Detener respuesta" disabled>Detener</button><button id="voiceInput" type="button" class="secondary" disabled>Dictar</button><button id="voiceRead" type="button" class="secondary" aria-label="Leer respuesta" disabled>Leer</button></div><p id="voiceStatus" class="hint" role="status">Enter para enviar · Shift+Enter nueva línea · Dictado opcional</p>
+
+        </div>
+
       </section>
 
       <section id="memory" class="panel">
@@ -219,13 +207,13 @@
         </form>
         <p id="workbenchStatus" class="hint" role="status"></p>
         <div id="webResults" class="item-list"></div>
-        <a id="webMore" class="source-link hidden" href="https://www.google.com/" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Abrir búsqueda general en Google ↗</a>
+        <a id="webMore" class="source-link hidden" href="https://www.google.com/" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Abrir búsqueda general en Google ↗︎</a>
         <div class="bench-actions"><button id="webCollect" class="primary" type="button" disabled>Leer extractos de las fuentes</button><button id="webMakeDraft" class="secondary" type="button" disabled>Preparar informe local</button><button id="webAskAI" class="secondary" type="button" disabled>Preparar síntesis para la IA</button></div>
         <section id="webEvidence" class="item hidden"><h3>Informe de fuentes</h3><p class="hint">Extractos y referencias, no una conclusión verificada. Revisa las fuentes originales.</p><div id="webEvidenceList" class="item-list"></div></section>
         </div>
         <div id="workFiles" class="hidden">
         <h3>Archivos y escritorio</h3>
-        <p class="hint">Abre un TXT o Markdown que tú selecciones y revisa qué se guardará. El navegador no puede controlar otras aplicaciones por sí solo.</p><div class="item"><h4>Complemento de escritorio para Windows y Linux (opcional)</h4><p>Abre aplicaciones permitidas, navega a una búsqueda Google, copia archivos, mueve o renombra archivos/carpetas dentro del perfil y aparta elementos de forma reversible. Cada acción muestra las rutas y pide confirmación. Incluye historial privado y pausa. No tiene servidor de red ni controla pantalla o ratón.</p><a class="source-link" href="sunday_escritorio.py" download="sunday_escritorio.py">Descargar complemento Python gratuito ↗</a><p class="hint">Necesita Python 3 con Tkinter. En Windows abre el archivo con Python; en Linux ejecuta python3 sunday_escritorio.py. El complemento sigue siendo independiente de la IA web y no necesita clave API. Su funcionamiento depende de tu sistema.</p></div>
+        <p class="hint">Abre un TXT o Markdown que tú selecciones y revisa qué se guardará. El navegador no puede controlar otras aplicaciones por sí solo.</p><div class="item"><h4>Complemento de escritorio para Windows y Linux (opcional)</h4><p>Abre aplicaciones permitidas, navega a una búsqueda Google, copia archivos, mueve o renombra archivos/carpetas dentro del perfil y aparta elementos de forma reversible. Cada acción muestra las rutas y pide confirmación. Incluye historial privado y pausa. No tiene servidor de red ni controla pantalla o ratón.</p><a class="source-link" href="sunday_escritorio.py" download="sunday_escritorio.py">Descargar complemento Python gratuito ↗︎</a><p class="hint">Necesita Python 3 con Tkinter. En Windows abre el archivo con Python; en Linux ejecuta python3 sunday_escritorio.py. El complemento sigue siendo independiente de la IA web y no necesita clave API. Su funcionamiento depende de tu sistema.</p></div>
         <div class="stack">
           <label for="deskRead">Abrir texto local</label>
           <input id="deskRead" type="file" accept=".txt,.md,text/plain,text/markdown">
@@ -246,10 +234,10 @@
         <p id="deskStatus" class="hint" role="status"></p>
         <hr><h3>Explorar carpeta elegida</h3><p class="hint">Solo enumera nombres y tipos del primer nivel. No lee el contenido, no sube archivos ni modifica la carpeta.</p><button type="button" id="folderInspect" class="secondary">Elegir carpeta</button><p id="folderStatus" role="status" class="hint"></p><div id="folderList" class="item-list"></div>
         </div>
-        <div id="workHistory" class="hidden"><h3>Historial de actividad</h3><p class="hint">Registra resultados confirmados de Sunday en esta bóveda, sin claves ni contenido de tus mensajes. No es un historial de acciones fuera de Sunday.</p><button type="button" id="emergencyStop" class="danger-button">⏸ Pausar todo</button><button type="button" id="activityClear" class="text-button danger">Borrar historial local</button><div id="activityList" class="item-list"></div></div>
+        <div id="workHistory" class="hidden"><h3>Historial de actividad</h3><p class="hint">Registra resultados confirmados de Sunday en esta bóveda, sin claves ni contenido de tus mensajes. No es un historial de acciones fuera de Sunday.</p><button type="button" id="emergencyStop" class="danger-button">⏸︎ Pausar todo</button><button type="button" id="activityClear" class="text-button danger">Borrar historial local</button><div id="activityList" class="item-list"></div></div>
       </section>
       <section id="settings" class="panel">
-        <div class="panel-heading"><div><p class="eyebrow">TU CONTROL</p><h2>Ajustes</h2><p>Sunday IA V17.0 · Configuración por dispositivo, sin compras.</p></div></div>
+        <div class="panel-heading"><div><p class="eyebrow">TU CONTROL</p><h2>Ajustes</h2><p>Sunday IA V18.0 · Configuración por dispositivo, sin compras.</p></div></div>
         <details class="settings-group" open><summary>Proveedores de IA y acceso gratuito</summary><p class="hint">No necesitas ninguna clave para usar memoria, acciones locales y buscadores públicos.</p>
         <form id="apiForm" class="stack">
           <label for="apiKey">Clave API de Google AI Studio (Gemini)</label>
@@ -301,24 +289,54 @@
         <p class="hint">La copia exportada está cifrada, pero contiene tus datos privados. Guárdala con cuidado.</p></details>
       </section>
 
-      <aside id="dashboardContext" class="dashboard-context" aria-label="Resumen de Sunday">
-        <section class="context-card"><p class="eyebrow">ESTADO</p><h3 id="contextStatus">Lista para ayudarte</h3><p id="contextMode">Modo local · Sin gastos</p><p class="context-privacy">🔒 Bóveda abierta en esta sesión</p><button type="button" id="contextPause" class="danger-button">Pausar acciones</button></section>
-        <section class="context-card"><p class="eyebrow">AGENDA</p><h3><span id="contextDue">0</span> por revisar</h3><p id="contextTasks">Sin tareas guardadas</p><button type="button" id="contextAgenda" class="secondary">Abrir agenda</button></section>
-        <section class="context-card"><p class="eyebrow">ACTIVIDAD DE HOY</p><div id="contextHistory" class="context-history"></div><button type="button" id="contextActivity" class="secondary">Ver historial</button></section>
-      </aside>
       <section class="privacy-note">
         <span>🔐</span><div><strong>Privacidad primero</strong><p>Recuerdos, tareas, conversaciones y clave API se guardan cifrados en este navegador. Al conversar, el mensaje y el contexto se envían al proveedor que responda: Google Gemini o OpenRouter. Usa OpenRouter solo con modelos gratuitos.</p></div>
       </section>
+      </div>
+      <aside id="dashboardContext" class="companion-column" aria-label="Tu compañera Sunday">
+        <div class="companion-label"><span class="live-dot" aria-hidden="true"></span> TU COMPAÑERA</div>
+        <div class="companion-portrait">
+      <div class="mascot-dock">
+        <button id="capsuleToggle" type="button" class="mascot-button" aria-label="Sunday, abrir accesos rápidos" aria-expanded="false" aria-controls="capsulePanel" data-state="ready">
+          <span class="mascot-speech"><strong>Sunday</strong><small id="capsuleState" role="status">¡Hola!</small></span>
+          <span class="mascot-art"><img id="mascotImage" src="otter-3d-ready.png" alt="" width="96" height="96"></span>
+        </button>
+        <section id="capsulePanel" class="mascot-panel hidden" aria-label="Accesos rápidos de Sunday">
+          <div class="mascot-menu-title"><div><strong>¿En qué te ayudo?</strong><small>Elige una acción</small></div><button id="mascotClose" type="button" class="small-button" aria-label="Cerrar accesos rápidos">×</button></div>
+          <div class="capsule-shortcuts">
+            <button type="button" data-capsule-tab="chat">Conversar</button>
+            <button type="button" data-capsule-tab="memory">Memoria</button>
+            <button type="button" data-capsule-tab="tasks">✓ Tareas</button>
+            <button type="button" data-capsule-tab="workbench">Investigar</button>
+            <button type="button" data-capsule-tab="settings">⚙︎ Ajustes</button>
+            <button type="button" id="mascotLock">Bloquear</button><button type="button" id="mascotEmergency" class="danger">⏸︎ Pausar Sunday</button>
+          </div>
+          <p class="hint">Solo actúo dentro de Sunday. No observo otras aplicaciones ni tu pantalla. Puedes cerrar este menú en cualquier momento.</p>
+        </section>
+      </div>
+
+        </div>
+        <div class="companion-info"><h3 id="contextStatus">Lista para ayudarte</h3><p id="contextMode">Modo local · Sin gastos</p><button type="button" id="contextPause" class="pause-link">⏸︎ Pausar acciones</button></div>
+        <div class="companion-modules">
+          <section class="agenda-glance"><div><p class="eyebrow">TU AGENDA</p><strong><span id="contextDue">0</span> por revisar</strong><small id="contextTasks">Sin tareas guardadas</small></div><button type="button" id="contextAgenda" class="round-link" aria-label="Abrir agenda">↗︎</button></section>
+          <section class="activity-glance"><div class="context-heading"><p class="eyebrow">ACTIVIDAD DE HOY</p><button type="button" id="contextActivity" class="text-link">Historial ↗︎</button></div><div id="contextHistory" class="context-history"></div></section>
+          <div class="companion-footer">Tu bóveda está abierta · V18.0</div>
+        </div>
+      </aside>
+      <dialog id="commandDialog" class="studio-dialog" aria-labelledby="commandTitle"><div class="dialog-head"><h2 id="commandTitle">¿Qué quieres hacer?</h2><button type="button" class="dialog-close" data-close-dialog="commandDialog" aria-label="Cerrar">×</button></div><label class="sr-only" for="commandQuery">Buscar comandos</label><input id="commandQuery" type="search" placeholder="Busca un comando o acción…" autocomplete="off"><div id="commandResults" class="command-results"></div><p class="hint">Enter elige el primer resultado · Esc cierra · Ctrl/⌘+K abre</p></dialog>
+      <dialog id="conversationDialog" class="studio-dialog" aria-labelledby="conversationTitle"><div class="dialog-head"><h2 id="conversationTitle">Conversaciones</h2><button type="button" class="dialog-close" data-close-dialog="conversationDialog" aria-label="Cerrar">×</button></div><p class="hint">La principal puede sincronizarse. Las conversaciones nuevas viven cifradas en este navegador.</p><label class="sr-only" for="conversationQuery">Buscar conversaciones</label><input id="conversationQuery" type="search" placeholder="Buscar por nombre o mensajes…" autocomplete="off"><button id="dialogNewChat" type="button" class="primary">＋ Nueva conversación</button><form id="newChatForm" class="stack hidden"><label for="newChatName">Nombre de tu conversación</label><input id="newChatName" maxlength="80" required value="Nueva conversación"><button type="submit" class="primary">Crear conversación local</button></form><div id="conversationResults" class="command-results"></div></dialog>
+      <dialog id="templateDialog" class="studio-dialog" aria-labelledby="templateTitle"><div class="dialog-head"><h2 id="templateTitle">Tus plantillas</h2><button type="button" class="dialog-close" data-close-dialog="templateDialog" aria-label="Cerrar">×</button></div><p class="hint">Guarda instrucciones reutilizables en tu bóveda local. Insertarlas no las envía a la IA.</p><form id="templateForm" class="stack"><label for="templateName">Nombre</label><input id="templateName" maxlength="70" required placeholder="Informe de seguridad"><label for="templateText">Instrucción reutilizable</label><textarea id="templateText" maxlength="1800" rows="3" required placeholder="Prepara un resumen…"></textarea><button type="submit" class="primary">Guardar plantilla cifrada</button></form><label class="sr-only" for="templateQuery">Buscar plantillas</label><input id="templateQuery" type="search" placeholder="Buscar plantillas…" autocomplete="off"><div id="templateResults" class="command-results"></div></dialog>
     </div>
   </main>
-  <footer>SUNDAY IA · V17.0 · BÓVEDA · MODO GRATUITO</footer>
-  <script src="firebase-config.js?v=17.0"></script>
-  <script src="app.js?v=17.0"></script>
-  <script src="accounts.js?v=17.0"></script>
-  <script src="sync.js?v=17.0"></script>
-  <script src="workbench.js?v=17.0"></script>
-  <script src="release.js?v=17.0"></script>
-  <script src="automation.js?v=17.0"></script>
-  <script src="session.js?v=17.0"></script>
+  <footer>SUNDAY IA · V18.0 · BÓVEDA · MODO GRATUITO</footer>
+  <script src="firebase-config.js?v=18.0"></script>
+  <script src="app.js?v=18.0"></script>
+  <script src="accounts.js?v=18.0"></script>
+  <script src="sync.js?v=18.0"></script>
+  <script src="workbench.js?v=18.0"></script>
+  <script src="release.js?v=18.0"></script>
+  <script src="automation.js?v=18.0"></script>
+  <script src="studio.js?v=18.0"></script>
+  <script src="session.js?v=18.0"></script>
 </body>
 </html>

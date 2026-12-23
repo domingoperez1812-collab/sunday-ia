@@ -7,7 +7,7 @@
   const voiceInput=el("voiceInput"), voiceRead=el("voiceRead"), voiceStatus=el("voiceStatus");
   function voiceButtons(){
     voiceInput.disabled=!vault||!recType||!!window.sundayIsPaused?.();
-    voiceRead.disabled=!vault||!!window.sundayIsPaused?.()||!window.speechSynthesis||!(vault.messages.some(m=>m.role==="assistant"));
+    voiceRead.disabled=!vault||!!window.sundayIsPaused?.()||!window.speechSynthesis||!(conversationMessages().some(m=>m.role==="assistant"));
     voiceInput.textContent=recognition?"Detener dictado":"Dictar";
     voiceRead.textContent=speaking?"Detener lectura":"Leer";voiceRead.setAttribute("aria-label",speaking?"Detener lectura":"Leer respuesta");
     window.sundayRefreshMascot?.();
@@ -38,7 +38,7 @@
   voiceRead.onclick=()=>{
     if(!vault||!window.speechSynthesis||window.sundayIsPaused?.())return;
     if(speaking){stopVoice();voiceStatus.textContent="Lectura detenida.";return;}
-    const last=[...vault.messages].reverse().find(m=>m.role==="assistant");
+    const last=[...conversationMessages()].reverse().find(m=>m.role==="assistant");
     const voice=window.speechSynthesis.getVoices().find(v=>v.localService&&/^es(?:-|$)/i.test(v.lang));
     if(!last||!voice){voiceStatus.textContent="No hay una voz española local disponible. No se enviará texto a otro servicio.";return;}
     const session=vault;const u=new SpeechSynthesisUtterance(last.text.slice(0,6000));u.voice=voice;u.lang=voice.lang;u.rate=.95;
@@ -82,12 +82,13 @@
       const oldRaw=localStorage.getItem(storage);
       const record=checkAccountRecord(JSON.parse(await file.text()));
       const importedKey=await deriveKey(password,unb64(record.salt));
-      const data=profileValid(await decryptVault(record.record,importedKey));
+      const decrypted=await decryptVault(record.record,importedKey);const data=profileValid(decrypted);
       if(!current()||(!first&&window.sundayIsPaused?.())||(first&&getStored())||localStorage.getItem(storage)!==oldRaw||activeChat)throw new Error("La sesión cambió; no se restauró nada.");
       const counts=data.memories.length+" recuerdos, "+data.tasks.length+" tareas y "+data.messages.length+" mensajes.";
       if(!confirm("Copia verificada: "+counts+(first?" Se creará la bóveda en este dispositivo.":" Se sustituirán los datos locales. Conserva una copia del estado actual antes de continuar.")+" Tus claves API no se importarán desde el archivo. ¿Restaurar ahora?")){status.textContent="Restauración cancelada.";return;}
       const localExtras=first?{routines:[],activity:[],routineDue:[],automationPaused:false}:{routines:target.routines||[],activity:target.activity||[],routineDue:target.routineDue||[],automationPaused:!!target.automationPaused,localAutoRead:!!target.localAutoRead};
-      const next={...emptyVault(),...data,...localExtras,apiKey:first?"":target.apiKey,openRouterKey:first?"":target.openRouterKey,geminiFreeConfirmed:!first&&target.geminiFreeConfirmed===true};
+      const studioExtras=window.sundayStudioBackup?.(decrypted,first?null:target)||{};
+      const next={...emptyVault(),...data,...localExtras,...studioExtras,apiKey:first?"":target.apiKey,openRouterKey:first?"":target.openRouterKey,geminiFreeConfirmed:!first&&target.geminiFreeConfirmed===true};
       const restoredKey=first?importedKey:key;const salt=first?record.salt:getStored().salt;
       const encrypted=await encryptVault(next,restoredKey);
       if(!current()||(!first&&window.sundayIsPaused?.())||localStorage.getItem(storage)!==oldRaw||activeChat)throw new Error("La sesión cambió; no se restauró nada.");

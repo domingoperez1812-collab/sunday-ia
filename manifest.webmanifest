@@ -5,8 +5,8 @@
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#10111e",
-  "theme_color": "#10111e",
+  "background_color": "#f4f0e6",
+  "theme_color": "#f4f0e6",
   "description": "Tu nutria asistente personal con memoria, agenda y bóveda cifrada.",
   "icons": [
     {

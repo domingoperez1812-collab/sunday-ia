@@ -1,8 +1,8 @@
-Sunday IA WEB V17.0
+Sunday IA WEB V18.0
 https://domingoperez1812-collab.github.io/sunday-ia/
 
-VERSIÓN 17
-- Nuevo panel de escritorio: menú fijo a la izquierda, conversación amplia, resumen de estado, agenda e historial a la derecha. Móvil adaptable, accesibilidad de teclado y movimiento reducido.
+VERSIÓN 18
+- Estudio completamente nuevo: marfil y tinta, menú lateral compacto, conversación amplia con compositor al pie, zona propia para la nutria 3D, resumen de agenda e historial. En móvil, navegador inferior y mascota compacta. Accesibilidad de teclado y movimiento reducido.
 - Nutria expresiva con ilustraciones 3D y movimiento dentro de la web; logo vectorial. No es una superposición de otras aplicaciones.
 - Bóveda v1 compatible. No se bloquea por inactividad ni al cambiar de pestaña. En navegadores compatibles, una sesión temporal en RAM permite continuar tras recargar. El identificador opaco es lo único guardado en sessionStorage; no se escribe clave criptográfica, contraseña ni token de cuenta en almacenamiento persistente. Si el navegador termina la sesión temporal, pide la contraseña. Usa Bloquear en un equipo compartido.
 - La cuenta Firebase puede renovar su token en RAM para sincronizar mientras está activa. Si Firebase rechaza la renovación, solicita iniciar sesión. No se modificaron las reglas de Firebase.
@@ -15,4 +15,6 @@ VERSIÓN 17
 - Voz: dictado revisable si el navegador lo admite (puede enviarse al reconocimiento remoto tras confirmación); lectura solo con voz española local si disponible. La opción de leer respuestas automáticamente es voluntaria y se suspende al ocultar la pestaña.
 
 CUIDA TUS DATOS
-No borres los datos del sitio. Exporta copia cifrada antes de realizar cambios significativos. Mantén esta dirección para conservar tu bóveda. El chat envía texto y contexto a tu proveedor de IA cuando lo utilizas. La búsqueda envía solo la consulta pública seleccionada. Las rutinas y el historial son locales por dispositivo. Las claves API de ajustes no se sincronizan; no escribas secretos en mensajes.
+Si aún ves una interfaz anterior, abre https://domingoperez1812-collab.github.io/sunday-ia/app-v18.html. Debe indicar V18.0. No borres los datos del sitio. Exporta copia cifrada antes de realizar cambios significativos. Mantén esta dirección para conservar tu bóveda. El chat envía texto y contexto a tu proveedor de IA cuando lo utilizas. La búsqueda envía solo la consulta pública seleccionada. Las rutinas y el historial son locales por dispositivo. Las claves API de ajustes no se sincronizan; no escribas secretos en mensajes.
+
+- Usa Ctrl/⌘+K o el botón de búsqueda para navegar y preparar acciones. Conversaciones locales separadas y buscables, plantillas reutilizables cifradas, copiar/exportar tras aprobación. El historial principal se conserva y mantiene compatibilidad con la sincronización; nuevos chats y plantillas son locales. Los archivos TXT exportados no están cifrados.
