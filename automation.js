@@ -130,7 +130,7 @@
    if(!state())return;
    el("pauseBanner").classList.toggle("hidden",!paused());
    el("emergencyStop").disabled=paused();el("mascotEmergency").disabled=paused();el("contextPause").disabled=paused();
-   el("contextStatus").textContent=paused()?"Acciones en pausa":"Lista para ayudarte";el("contextMode").textContent=vault.apiKey&&vault.geminiFreeConfirmed?"Gemini · proyecto gratuito confirmado":vault.openRouterKey?"OpenRouter · solo modelo gratuito":"Modo local · Sin gastos";
+   el("contextStatus").textContent=paused()?"Acciones en pausa":"Lista para ayudarte";el("contextMode").textContent=window.sundayLocalAIReady?.()?"IA local de Chrome":vault.apiKey&&vault.geminiFreeConfirmed?"Gemini · proyecto gratuito confirmado":vault.openRouterKey?"OpenRouter · solo modelo gratuito":"Modo local · Sin gastos";
    el("localAutoRead").checked=!!vault.localAutoRead;
    renderRoutines();renderHistory();window.sundayVoiceRefresh?.();window.sundayRefreshMascot?.();
  }
@@ -138,7 +138,7 @@
  el("activityClear").onclick=()=>{if(state()&&confirm("¿Borrar solo el historial local de actividad? No se borrarán recuerdos, tareas ni conversaciones.")){vault.activity=[];save();renderHistory();}};
  function emergency(){
    if(!state()||paused())return;
-   vault.automationPaused=true;
+   vault.automationPaused=true;window.sundayAIOnLock?.();
    if(activeChat){const c=activeChat;activeChat=null;c.abort();el("chatForm").querySelector("button").disabled=false;el("chatCancel").disabled=true;}
    clearAction();clearSuggestion();window.sundayStopVoice?.();window.sundayWorkbenchStop?.();window.sundayPauseSync?.();window.sundayPauseCloud?.();folderRevision++;
    save();log("control","Sunday en pausa","pausado");render();closeCapsule();el("chatStatus").textContent="Sunday está en pausa. Las acciones ya enviadas podrían terminar; lo completado no se deshace automáticamente.";

@@ -167,9 +167,9 @@ function offerSuggestion(suggestion){
   $("suggestedMemoryCategory").textContent=suggestion.category;
   $("memorySuggestion").classList.remove("hidden");
 }
-function show(id){["setupScreen","unlockScreen","appShell","accountScreen"].forEach(x=>$(x).classList.toggle("hidden",x!==id));}
+function show(id){window.sundayLoginMode?.(id);["setupScreen","unlockScreen","appShell","accountScreen"].forEach(x=>$(x).classList.toggle("hidden",x!==id));}
 function lock(){
-  window.sundaySessionForgetKey?.();window.sundayAutomationLock?.();window.sundayStudioLock?.();window.sundayPauseCloud?.();
+  window.sundayAIOnLock?.();window.sundaySessionForgetKey?.();window.sundayAutomationLock?.();window.sundayStudioLock?.();window.sundayPauseCloud?.();
   if(typeof window.sundayReleaseLock==="function")window.sundayReleaseLock();
   if(typeof window.sundayWorkbenchLock==="function")window.sundayWorkbenchLock();
   clearTimeout(lockTimer);lockTimer=null;
@@ -228,15 +228,21 @@ function render(){
   $("geminiFreeConfirmed").checked=vault.geminiFreeConfirmed===true;
   $("apiStatus").textContent=vault.apiKey?(vault.geminiFreeConfirmed===true?"Clave de Gemini guardada · proyecto gratuito confirmado.":"Clave guardada. Confirma que tu proyecto no tiene facturación para usar Gemini."):"Gemini todavía no está configurado.";
   $("openRouterStatus").textContent=vault.openRouterKey?"Clave de OpenRouter guardada y cifrada.":"OpenRouter todavía no está configurado.";
-  if(!activeChat)$("chatStatus").textContent=vault.apiKey&&vault.geminiFreeConfirmed===true?"Gemini es el proveedor principal (proyecto gratuito confirmado)." : vault.openRouterKey?"OpenRouter gratuito está configurado.":"Configura un proveedor gratuito en Ajustes o usa las acciones locales.";
+  window.sundayAIRefresh?.();if(!activeChat)$("chatStatus").textContent=window.sundayLocalAIReady?.()?"IA local de Chrome · lista.":vault.apiKey&&vault.geminiFreeConfirmed===true?"Gemini es el proveedor principal (proyecto gratuito confirmado)." : vault.openRouterKey?"OpenRouter gratuito está configurado.":"Conecta tu IA para conversar o usa las acciones locales.";
 }
-async function unlockWith(password){
+async function unlockWith(password,username){
   const storage=STORE_KEY, epoch=accountEpoch;
   await saveQueue.catch(()=>{});
   const stored=getStored();const candidate=await deriveKey(password,unb64(stored.salt));
   const result=await decryptVault(stored.record,candidate);
   if(storage!==STORE_KEY||epoch!==accountEpoch)throw new Error("Sesión modificada.");
   onlyProfileData(result);
+  if(username!==undefined){
+    const name=username.trim();
+    if(!name||name.length>60)throw new Error("Usuario inválido.");
+    if(result.localUsername&&result.localUsername.toLocaleLowerCase("es")!==name.toLocaleLowerCase("es"))throw new Error("Usuario incorrecto.");
+    if(!result.localUsername){result.localUsername=name;const record=await encryptVault(result,candidate);if(storage!==STORE_KEY||epoch!==accountEpoch||JSON.stringify(getStored())!==JSON.stringify(stored))throw new Error("Sesión modificada.");setStored({...stored,record});}
+  }
   cryptoKey=candidate;vault=result;
   if(typeof vault.openRouterKey!=="string") vault.openRouterKey="";
   if(typeof vault.apiKey!=="string") vault.apiKey="";
@@ -245,17 +251,31 @@ async function unlockWith(password){
   $("masterPassword").value="";$("accountPassword").value="";
   show("appShell");render();touch();
 }
+let localSignup=false;
+function setLocalSignup(value){
+  localSignup=value;$("welcomeTitle").textContent=value?"Crear cuenta":"Iniciar sesión";
+  $("welcomeDescription").textContent=value?"Crea tu espacio privado en este navegador.":"Tu espacio privado, listo en segundos.";
+  $("createLocal").textContent=value?"Crear cuenta":"Iniciar sesión";
+  $("toggleLocalSignup").textContent=value?"Ya tengo cuenta":"Crear cuenta";
+  $("confirmRow").classList.toggle("hidden",!value);$("confirmPassword").required=value;
+  $("newPassword").autocomplete=value?"new-password":"current-password";
+  $("newPassword").minLength=value?10:0;$("newPassword").placeholder=value?"Mínimo 10 caracteres":"Tu contraseña";
+  $("welcomeError").textContent="";
+}
+$("toggleLocalSignup").onclick=()=>setLocalSignup(!localSignup);
+window.sundayLoginMode=id=>{if(id==="setupScreen")setLocalSignup(false);};
 $("setupForm").addEventListener("submit",async e=>{
   e.preventDefault();
   if(getStored())return;
+  if(!localSignup){$("welcomeError").textContent="No existe una cuenta local en este navegador. Crea una o accede a la cuenta sincronizada desde Cuenta.";return;}
   const storage=STORE_KEY, epoch=accountEpoch;
-  const p=$("newPassword").value, c=$("confirmPassword").value;
-  if(p.length<10){alert("Usa al menos 10 caracteres.");return;}
-  if(p!==c){alert("Las contraseñas no coinciden.");return;}
+  const p=$("newPassword").value, name=$("newUsername").value.trim();
+  if(p.length<10){alert("Usa al menos 10 caracteres.");return;}if(p!==$("confirmPassword").value){alert("Las contraseñas no coinciden.");return;}
+  if(!name||name.length>60){alert("Introduce un usuario válido.");return;}
   const setupButton=$("setupForm").querySelector("button");setupButton.disabled=true;
   try{
   const salt=crypto.getRandomValues(new Uint8Array(16));
-  const newKey=await deriveKey(p,salt);const newVault=emptyVault();
+  const newKey=await deriveKey(p,salt);const newVault=emptyVault();newVault.localUsername=name;
   // Importa los datos del prototipo anterior y los cifra en la bóveda nueva.
   if(storage==="sunday_vault_v1")try { newVault.memories=JSON.parse(localStorage.getItem("sunday_memories")||"[]"); } catch {}
   if(storage==="sunday_vault_v1")try { newVault.tasks=JSON.parse(localStorage.getItem("sunday_tasks")||"[]"); } catch {}
@@ -272,8 +292,8 @@ $("setupForm").addEventListener("submit",async e=>{
 });
 $("unlockForm").addEventListener("submit",async e=>{
   e.preventDefault();$("unlockError").textContent="";
-  try{await unlockWith($("masterPassword").value);}
-  catch{$("unlockError").textContent="Contraseña incorrecta o bóveda dañada. Inténtalo otra vez.";$("masterPassword").value="";}
+  try{await unlockWith($("masterPassword").value,$("loginUsername").value);}
+  catch{$("unlockError").textContent="Usuario o contraseña incorrectos, o datos dañados. Inténtalo otra vez.";$("masterPassword").value="";}
 });
 $("lockBtn").addEventListener("click",lock);
 $("lockNowBtn").addEventListener("click",lock);
@@ -400,7 +420,7 @@ $("chatForm").addEventListener("submit",async e=>{
     touch();return;
   }
   if(/^\/(tarea|whatsapp|correo|copiar|buscar|mapa)(?:\s|$)/i.test(text)){alert("Escribe contenido válido y evita datos confidenciales.");return;}
-  if(!(vault.apiKey&&vault.geminiFreeConfirmed===true) && !vault.openRouterKey){alert("Configura OpenRouter gratuito o confirma tu proyecto Gemini sin facturación en Ajustes.");return;}
+  if(!(vault.apiKey&&vault.geminiFreeConfirmed===true) && !vault.openRouterKey && !window.sundayLocalAIReady?.()){window.sundayAIOffer?.();return;}
   if([vault.apiKey,vault.openRouterKey].some(key=>key&&text.includes(key))){alert("No envíes claves API por el chat. Usa Ajustes.");return;}
   const session=vault, chatId=currentConversationId(), controller=new AbortController();
   activeChat=controller;
@@ -445,7 +465,8 @@ $("chatForm").addEventListener("submit",async e=>{
     await persistConversation();
     if(!current())return;
     let answer,provider;
-    if(geminiKey){$("chatStatus").textContent="Probando Gemini…";try{answer=await geminiRequest();provider="Gemini";}catch(geminiError){if(!current())return;if(!openRouterKey)throw new Error(`Gemini no respondió (${geminiError.message}). Para activar el respaldo gratuito, configura OpenRouter en Ajustes.`);$("chatStatus").textContent="Gemini no respondió. Cambiando al respaldo gratuito…";answer=await openRouterRequest();provider="OpenRouter · modelo gratuito";}}
+    if(window.sundayLocalAIReady?.()){$("chatStatus").textContent="IA local · pensando…";answer=await window.sundayLocalPrompt(system,recent,controller.signal);provider="IA local de Chrome";}
+    else if(geminiKey){$("chatStatus").textContent="Probando Gemini…";try{answer=await geminiRequest();provider="Gemini";}catch(geminiError){if(!current())return;if(!openRouterKey)throw new Error(`Gemini no respondió (${geminiError.message}). Para activar el respaldo gratuito, configura OpenRouter en Ajustes.`);$("chatStatus").textContent="Gemini no respondió. Cambiando al respaldo gratuito…";answer=await openRouterRequest();provider="OpenRouter · modelo gratuito";}}
     else{$("chatStatus").textContent="Usando el respaldo gratuito OpenRouter…";answer=await openRouterRequest();provider="OpenRouter · modelo gratuito";}
     if(!current())return;
     const parsed=parseAssistantResponse(answer,text);
@@ -469,7 +490,7 @@ if(!window.isSecureContext||!crypto?.subtle){
   const stored=getStored();show(stored?"unlockScreen":"setupScreen");
 }
 // Update the application without touching the encrypted vault, account storage or RAM session.
-const WEB_VERSION="18.0";
+const WEB_VERSION="19.0";
 function showWebUpdate(version){
   if(version===WEB_VERSION)return;
   $("updateNotice").classList.remove("hidden");
@@ -481,7 +502,7 @@ for(const link of document.querySelectorAll("[data-update-link]")){
     }
     e.preventDefault();
     try{await saveQueue;}catch{alert("No se guardaron todos los cambios. Revisa el almacenamiento y exporta tu copia antes de actualizar.");return;}
-    const next=new URL("app-v18.html",location.href);next.searchParams.set("actualizar",String(Date.now()));location.assign(next.href);
+    const next=new URL("app-v19.html",location.href);next.searchParams.set("actualizar",String(Date.now()));location.assign(next.href);
   });
 }
 if("serviceWorker" in navigator){

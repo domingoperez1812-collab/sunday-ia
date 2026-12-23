@@ -52,3 +52,9 @@ body:has(#appShell:not(.hidden)){height:100dvh;min-height:0;display:grid;grid-te
 .workspace:has(.panel.active:not(#chat)) .companion-portrait{perspective:none}
 @media(max-width:760px){.companion-portrait{perspective:none}}
 .workspace:has(.panel.active:not(#chat)) .panel{flex:none;min-height:auto}.privacy-note{flex:none}
+
+/* V19: keep initial entry focused on credentials. */
+.auth-illustration .auth-features,.auth-illustration .source-link{display:none}
+.ai-connect-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 0}
+.ai-connect-bar .hint{flex:1;min-width:160px;margin:0}
+.ai-connect-bar:has(button:disabled) button{opacity:.65}
